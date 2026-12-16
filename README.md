@@ -1,44 +1,183 @@
-# Base44 App — TanStack Start
+# AHA
 
-A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
+**Don't just learn it. Understand it.**
 
-## What is in the starter
-
-| Route | File |
-| --- | --- |
-| `/` | `src/routes/index.jsx` — a placeholder home page, replaced by the app's own |
-
-## Run locally
-
-```bash
-npm ci
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + app together
-```
-
-## Build and publish
-
-```bash
-npm run build         # -> dist/client (assets) + dist/server (the Worker)
-base44 deploy         # or publish from the Base44 builder
-```
-
-There is no `index.html`: the HTML document is rendered on the server from `src/routes/__root.jsx`. The build runs through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so dev and build both execute server code in `workerd`.
-
-## How the pieces fit
-
-- **Pages** are files in `src/routes/`. A route's `loader` runs on the server for a document request and in the browser for a client navigation; `Route.useLoaderData()` gives the component the resolved data.
-- **Server functions** (in `src/lib/server-fns.js`, created with the first one) are RPCs created with `createServerFn`. `src/start.js` runs every one of them through `authMiddleware`, which sends the visitor's token along, so `context.getBase44()` returns a client acting as that visitor and entity access rules apply. `context.getBase44().asServiceRole` bypasses them, so use it only after authenticating the caller (`.middleware([requireUser])`) and checking they may access the records involved: server functions and server routes are public endpoints anyone can call with any input. See **Server Security** in `AGENTS.md`. Call it only in handlers that need Base44: it reads the platform headers, and a handler that never calls it works without them.
-- **Secrets** are read in server code with `import { secrets } from "base44:runtime"` → `secrets.get("NAME")`, inside a handler. Never `process.env`.
-- **Server routes** (`src/routes/api/*.js`) are raw HTTP endpoints for URLs something other than the app's own code requests (webhooks, downloads, feeds); the app's pages call server functions. Routes for callers without a Base44 login go under `src/routes/api/public-routes/`, the only prefix a Private app leaves open; one whose caller can prove itself (webhook, signed link) checks it with `verifyCaller` from `src/lib/auth-middleware.js`. `src/start.js` runs every request through `base44RequestMiddleware`, so their `server.handlers` receive the same `context.getBase44()` (`({ request, params, context }) => …`).
-- **Server-only code** lives in `*.server.js` files (TanStack refuses to bundle them for the browser).
-- **Auth** is resolved client-side after hydration (`useAuth()`); the server is anonymous on a document request, so give per-user pages `ssr: false`.
-- **Sign-in and gated pages** are not wired in the starter: `src/components/auth/` holds the pages (login, register, password reset, MCP consent) and a login gate for `src/routes/_authed/`, to add when the app needs them. See **Adding Authentication** in `AGENTS.md`.
-- **AI**: TanStack AI is installed and runs on the Base44 AI gateway, with no API key and usage billed to the app's AI credits. `gatewayModel(context.getBase44())` in `src/lib/ai.server.js` builds the adapter; `AGENTS.md` has a streaming chat example (a server function plus `useChat`).
-- **Caching**: the platform caches only what a route opts into via `headers()` (`Cache-Control: public, s-maxage=…`). Everything else is served fresh.
-
+AHA is an AI-assisted study and mastery verification platform built for high-school and independent learners. Instead of giving answers or tracking passive review, AHA runs a structured six-stage learning loop that diagnoses misconceptions, rebuilds mental models from the exact gap found, adapts challenge difficulty, and only marks a concept as mastered once the student passes an unseen transfer question.
 
 ---
 
-[![Restore to base44](https://img.shields.io/badge/Restore%20to-BASE44-orange?style=for-the-badge&logo=rocket)](https://app.base44.com/apps)
+## Product Capabilities
+
+- **Six-Stage Learning Loop** (`/learn`):
+  1. **Diagnose** — 4 adaptive diagnostic questions tailored to grade level, difficulty, and optional uploaded study notes.
+  2. **Identify** — Pinpoints specific reasoning errors and recurring misconceptions backed by student quotes.
+  3. **Rebuild** — Targeted explanation matched to the student's preferred explanation style (`simple`, `step_by_step`, `real_world`, `visual`, `analogy`) plus an interactive Socratic AI tutor.
+  4. **Challenge** — Adaptive multi-step practice problems with on-demand hints and immediate grading feedback.
+  5. **Verify** — An unseen transfer question that tests whether understanding holds in a new context.
+  6. **Track** — Persists mastery score, prerequisites, resolved misconceptions, and updates the Understanding Engine.
+- **AHA Understanding Engine** (`/understanding`):
+  - **Learning Genome** — Five deterministic dimensions (`Conceptual`, `Application`, `Retention`, `Reasoning`, `Consistency`) computed from recorded answers, sessions, and written explanations, with historical trend snapshots.
+  - **Misconception DNA** — Deduplicates and tracks active, recurring, and resolved reasoning error patterns across sessions.
+  - **Forgetting Radar** — Predicts retention decay based on mastery, verification status, attempt history, and time since last review.
+  - **Verified Mastery & Explanation History** — Audit trail of transfer-verified concepts and written explanations.
+- **Explain It Back** (`/explain`): Free-form written explanation rubric scoring conceptual accuracy, reasoning, application, and clarity, quoting unsupported assumptions directly back to the student.
+- **Knowledge Map** (`/knowledge-map`): Interactive prerequisite dependency graph (`Graph` view) and topic hierarchy (`Topics` view) with mastery filtering and per-concept session history.
+- **Study Materials Upload**: Private per-user file storage (`PDF`, `TXT`, `MD`, `PNG`, `JPG` up to 15 MB) with server-side AI extraction into structured topics and key points.
+- **Analytics & Revision Centre** (`/analytics`, `/revision`): Mastery trend, subject performance, difficulty-stratified accuracy, weekly consistency, misconception aggregation, and prioritized AI revision plans.
+
+---
+
+## Technology Stack
+
+| Layer | Implementation |
+| --- | --- |
+| **Frontend** | React 19, TypeScript (strict mode), Vite 8, TanStack Router, TanStack Query |
+| **Styling & Motion** | Tailwind CSS, Radix UI primitives, Framer Motion, Lucide React, Recharts, Three.js (hero scene), Sonner |
+| **Backend & Database** | Supabase (PostgreSQL 17, Row Level Security, Supabase Auth, Private Supabase Storage) |
+| **Serverless API & AI** | Supabase Edge Function (`supabase/functions/aha-api`) running on Deno, supporting Google Gemini (`GEMINI_API_KEY`), OpenAI (`OPENAI_API_KEY`), or Vercel AI Gateway (`AI_GATEWAY_API_KEY`) strictly server-side |
+| **Hosting** | Vercel (static SPA with SPA rewrite and security headers in `vercel.json`) |
+| **Code Quality** | TypeScript (`tsc --noEmit`), ESLint 9 (`typescript-eslint`), Prettier |
+
+---
+
+## Architecture Overview
+
+```text
+├── public/                     # Owned static assets (favicon.svg, og-image.svg)
+├── scripts/
+│   ├── import-base44-export.mjs # Idempotent JSON -> Supabase importer (--dry-run supported)
+│   └── verify-rls.mjs           # Automated two-user RLS & Storage isolation test suite
+├── supabase/
+│   ├── config.toml              # Local Supabase CLI project config
+│   ├── migrations/              # Versioned PostgreSQL schema, triggers, RLS, Storage policies
+│   └── functions/aha-api/       # Authenticated Deno Edge Function (all 18 server actions + 12 AI prompts)
+├── src/
+│   ├── components/
+│   │   ├── analytics/           # Recharts dashboards & session tables
+│   │   ├── app/                 # AppShell, BrandMark, PageHeader, EmptyState, loaders
+│   │   ├── auth/                # Supabase Auth pages, OAuth/email flows, route guards
+│   │   ├── dashboard/           # OverviewStats, ContinueLearning, QuickActions, Recommendations
+│   │   ├── explain/             # Explain It Back composer, rubric scorecards, attempt list
+│   │   ├── landing/             # Marketing site, Three.js hero, interactive cycle preview, FAQ
+│   │   ├── learn/               # 6-stage learning workspace, AI tutor chat, material uploader
+│   │   ├── map/                 # SVG prerequisite dependency graph & concept inspector
+│   │   ├── onboarding/          # 3-step student profile & preference wizard
+│   │   ├── ui/                  # Shared accessible Radix/Tailwind primitives
+│   │   └── understanding/       # Learning Genome, Misconception DNA, Forgetting Radar
+│   ├── lib/                     # Supabase client, AuthContext, theme, design tokens, formatting
+│   ├── routes/                  # File-based TanStack Router routes (public + /_authed/*)
+│   ├── services/                # Centralised Supabase DB client (ahaDb) & Edge API client (ahaApi)
+│   └── types/                   # Strict TypeScript database & API contracts
+├── .env.example                 # Frontend & backend environment variable reference
+└── vercel.json                  # SPA routing & security headers for Vercel deployment
+```
+
+### Security & Data Isolation Model
+
+1. **Row Level Security (RLS) on every public table**: All 10 student data tables (`profiles`, `uploaded_materials`, `concepts`, `learning_sessions`, `questions`, `misconceptions`, `misconception_patterns`, `learning_progress`, `explanation_attempts`, `genome_snapshots`) enforce `TO authenticated` policies scoped strictly to `(select auth.uid()) = user_id` (or `id` on `profiles`).
+2. **Server-only answer keys**: `question_answer_keys` stores correct answers and model explanations with `REVOKE ALL` from `PUBLIC`, `anon`, and `authenticated`. Only the `aha-api` Edge Function (`service_role`) can read them during grading, preventing students from inspecting unanswered solutions in browser DevTools.
+3. **Private file storage**: Study materials are stored in the private `study-materials` bucket under `${user_id}/...` with Storage RLS policies enforcing per-user read, upload, update, and delete isolation.
+4. **Zero exposed AI keys**: No LLM API keys are referenced or bundled in `src/`. Every AI request is authenticated with the user's Supabase JWT and executed inside `supabase/functions/aha-api`.
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 20+ and npm 10+
+- A Supabase project (cloud or local via Supabase CLI)
+- An AI provider API key (`GEMINI_API_KEY` recommended, or `OPENAI_API_KEY`, or `AI_GATEWAY_API_KEY`) configured as a Supabase Edge Function secret
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in your Supabase project credentials:
+
+```bash
+cp .env.example .env.local
+```
+
+Required frontend variables (`.env.local`):
+
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+VITE_APP_URL=http://localhost:5173
+```
+
+### 3. Apply Database Schema & Deploy Edge Function
+
+Apply the migration in `supabase/migrations/20261217000001_aha_initial_schema.sql` to your Supabase project, set your Edge Function secrets, and deploy `aha-api`:
+
+```bash
+supabase link --project-ref YOUR_PROJECT_REF
+supabase db push
+supabase secrets set GEMINI_API_KEY=your-key-here AI_PROVIDER=gemini ALLOWED_ORIGINS=http://localhost:5173
+supabase functions deploy aha-api --no-verify-jwt
+```
+
+> Note: `aha-api` validates every caller's Supabase JWT explicitly inside `supabase/functions/aha-api/index.ts` via `auth.getUser()` so browser CORS preflight (`OPTIONS`) succeeds reliably while unauthorized requests return `401`.
+
+### 4. Run the Development Server
+
+```bash
+npm run dev
+```
+
+AHA will be available at `http://localhost:5173`.
+
+---
+
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite development server with automatic TanStack route tree generation |
+| `npm run build` | Run strict TypeScript typecheck (`tsc --noEmit`) followed by production Vite build |
+| `npm run preview` | Preview the production `dist/` bundle locally |
+| `npm run typecheck` | Run strict TypeScript checks without emitting files |
+| `npm run lint` | Run ESLint across `src/` and `scripts/` |
+| `npm run format` | Format codebase with Prettier |
+| `npm run format:check` | Verify Prettier formatting |
+
+---
+
+## Verifying Row Level Security & Data Migration
+
+- **RLS isolation check** (creates two disposable test users, verifies cross-user read/write/delete lockout, `question_answer_keys` lockout, and Storage isolation, then cleans up):
+
+  ```bash
+  SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/verify-rls.mjs
+  ```
+
+- **Importing legacy Base44 JSON exports** (dry-run first, then live import; expects JSON files in `./migration-data/` or `MIGRATION_DATA_DIR`):
+
+  ```bash
+  MIGRATION_DATA_DIR=./migration-data TARGET_USER_ID=YOUR_AUTH_USER_UUID SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/import-base44-export.mjs --dry-run
+  MIGRATION_DATA_DIR=./migration-data TARGET_USER_ID=YOUR_AUTH_USER_UUID SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/import-base44-export.mjs
+  ```
+
+---
+
+## Production Deployment (Vercel + Supabase)
+
+1. **Supabase**:
+   - Ensure `supabase/migrations/20261217000001_aha_initial_schema.sql` is applied.
+   - Set `ALLOWED_ORIGINS` on `aha-api` to include your production URL (e.g. `https://your-app.vercel.app`).
+   - In **Supabase Dashboard → Authentication → URL Configuration**, add your production domain to **Site URL** and **Redirect URLs** (`https://your-app.vercel.app/**`).
+2. **Vercel**:
+   - Connect the GitHub repository to Vercel (framework preset: **Vite**, build command: `npm run build`, output directory: `dist`).
+   - Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_APP_URL` in Vercel Project Environment Variables.
+   - `vercel.json` automatically handles SPA route rewrites and HTTP security headers.
+
+---
+
+## License
+
+Copyright © Andrew Mathews. All rights reserved.

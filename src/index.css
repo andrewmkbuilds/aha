@@ -111,13 +111,19 @@
     background: rgb(139 92 246 / 0.28);
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     @apply font-display;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
-  input, textarea, select, button {
+  input,
+  textarea,
+  select,
+  button {
     font-family: inherit;
   }
 
@@ -178,7 +184,9 @@
   }
 
   .glow-violet {
-    box-shadow: 0 0 0 1px rgb(139 92 246 / 0.28), 0 18px 60px -20px rgb(139 92 246 / 0.55);
+    box-shadow:
+      0 0 0 1px rgb(139 92 246 / 0.28),
+      0 18px 60px -20px rgb(139 92 246 / 0.55);
   }
 
   .mask-fade-b {
@@ -221,29 +229,54 @@
 }
 
 @keyframes aha-fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes aha-pulse-ring {
-  0% { box-shadow: 0 0 0 0 rgb(139 92 246 / 0.5); }
-  70% { box-shadow: 0 0 0 14px rgb(139 92 246 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(139 92 246 / 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgb(139 92 246 / 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgb(139 92 246 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(139 92 246 / 0);
+  }
 }
 
 @keyframes aha-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 @keyframes aha-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
