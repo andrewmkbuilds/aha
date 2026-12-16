@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { AlertCircle, Loader2, ShieldCheck } from "lucide-react";
+import { finishSession, submitAnswer } from "@/lib/server-fns";
+import QuestionInput from "@/components/learn/QuestionInput";
+import { btnPrimary } from "@/lib/ui";
+
+export default function VerifyStep({ sessionId, question, onDone }) {
+  const answer = useServerFn(submitAnswer);
+  const finish = useServerFn(finishSession);
+  const [response, setResponse] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState("checking");
+  const [graded, setGraded] = useState(null);
+  const [error, setError] = useState("");
+
+  async function submit() {
+    setBusy(true);
+    setError("");
+    try {
+      // The grade is kept, so a retry after a failure re-runs only the assessment
+      // instead of grading the same answer twice.
+      let grade = graded;
+      if (!grade) {
+        setStage("checking");
+        grade = await answer({
+          data: { questionId: question.id, response: response.trim() || "(no answer given)", timeSpent: 0 },
+        });
+        setGraded(grade);
+      }
+      setStage("assessing");
+      const result = await finish({ data: { sessionId } });
+      onDone({ ...result, grade });
+    } catch (e) {
+      setError(e?.message || "AHA could not verify that answer.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-[#8B5CF6]/25 bg-card p-5 sm:p-6">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#8B5CF6]" />
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Verification</p>
+        </div>
+        <h2 className="mt-3 text-[19px] font-medium tracking-[-0.02em]">One question, no help</h2>
+        <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
+          This is the same idea in a context you have not seen. Answer it alone — mastery is only awarded when this
+          answer is right.
+        </p>
+
+        <p className="mt-6 text-[16px] font-medium leading-snug sm:text-[17px]">{question.prompt}</p>
+
+        <div className="mt-5">
+          <QuestionInput
+            question={question}
+            value={response}
+            disabled={busy}
+            onChange={setResponse}
+            onSubmit={submit}
+          />
+        </div>
+
+        {busy && (
+          <p className="mt-4 flex items-center gap-2 text-[12px] text-muted-foreground">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#8B5CF6]" />
+            {stage === "assessing"
+              ? "Weighing this answer against everything you did today"
+              : "Reading your answer"}
+          </p>
+        )}
+
+        {error && (
+          <p className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12.5px] text-destructive">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {error}
+          </p>
+        )}
+
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <p className="text-[11.5px] text-muted-foreground">Hints are off for this question.</p>
+          <button type="button" onClick={submit} disabled={!response.trim() || busy} className={btnPrimary}>
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+            {busy ? (stage === "assessing" ? "Assessing evidence" : "Checking your answer") : "Submit and verify"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
