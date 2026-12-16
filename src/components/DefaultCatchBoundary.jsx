@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Link, rootRouteId, useMatch, useRouter } from "@tanstack/react-router";
+import { isStaleBundleError, recoverStaleBundle } from "@/lib/bundleRecovery";
 
 function messageOf(error) {
   const raw = typeof error === "string" ? error : error?.message;
@@ -9,6 +11,15 @@ function messageOf(error) {
 export function DefaultCatchBoundary({ error }) {
   const router = useRouter();
   const isRoot = useMatch({ strict: false, select: (state) => state.id === rootRouteId });
+  // A route chunk from a previous build cannot render inside the app around it. That
+  // is not something "Try again" can fix, so the page reloads itself onto the current
+  // build instead of leaving the learner on a dead screen.
+  const stale = isStaleBundleError(error);
+  const [reloading, setReloading] = useState(false);
+
+  useEffect(() => {
+    if (stale) setReloading(recoverStaleBundle());
+  }, [stale]);
 
   return (
     <div className="flex min-h-[70svh] items-center justify-center px-6 py-20">
@@ -23,10 +34,12 @@ export function DefaultCatchBoundary({ error }) {
         </div>
 
         <h1 className="mt-7 text-[26px] font-medium leading-[1.15] tracking-[-0.03em]">
-          That didn&rsquo;t load.
+          {reloading ? "Loading the current version." : "That didn’t load."}
         </h1>
         <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted-foreground">
-          Nothing you have saved was lost. Retrying usually clears it.
+          {reloading
+            ? "This page was opened from an older build of AHA. It is reloading itself now."
+            : "Nothing you have saved was lost. Retrying usually clears it."}
         </p>
 
         <p className="mt-5 rounded-xl border border-border bg-card px-3.5 py-3 font-mono text-[11.5px] leading-relaxed text-muted-foreground">

@@ -5,20 +5,77 @@ const NODE_H = 46;
 const GAP_X = 74;
 const GAP_Y = 14;
 
+const EDGE = "#8B5CF6";
+const EDGE_WEAK = "#F59E0B";
+const EDGE_HOT = "#A78BFA";
+
 function truncate(value, max) {
   const text = value || "";
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
+const key = (value) => (value || "").trim().toLowerCase().replace(/\s+/g, " ");
+
+function tokens(value) {
+  return new Set(
+    key(value)
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((word) => word.length > 3),
+  );
+}
+
+// A prerequisite is stored by name. An exact name is the norm, but AHA also names the
+// concept behind it ("Fractions" for "Adding fractions"), so the link is resolved
+// before giving up on it.
+function matchConcept(name, byName, concepts) {
+  const wanted = key(name);
+  if (!wanted) return null;
+  const exact = byName.get(wanted);
+  if (exact) return exact;
+
+  const contains = concepts.find((c) => {
+    const other = key(c.name);
+    return other && (other.includes(wanted) || wanted.includes(other));
+  });
+  if (contains) return contains;
+
+  const wantedTokens = tokens(wanted);
+  if (!wantedTokens.size) return null;
+  let best = null;
+  let bestShared = 0;
+  concepts.forEach((c) => {
+    const have = tokens(c.name);
+    let shared = 0;
+    wantedTokens.forEach((word) => {
+      if (have.has(word)) shared += 1;
+    });
+    if (shared > bestShared) {
+      bestShared = shared;
+      best = c;
+    }
+  });
+  return bestShared >= 2 ? best : null;
+}
+
 function buildLayout(concepts) {
   const byName = new Map();
-  concepts.forEach((c) => byName.set((c.name || "").trim().toLowerCase(), c));
+  concepts.forEach((c) => byName.set(key(c.name), c));
 
   const parents = new Map();
+  let unmapped = 0;
   concepts.forEach((c) => {
-    const list = (c.prerequisites || [])
-      .map((p) => byName.get((p || "").trim().toLowerCase()))
-      .filter((p) => p && p.id !== c.id);
+    const list = [];
+    const seen = new Set();
+    (c.prerequisites || []).forEach((name) => {
+      const parent = matchConcept(name, byName, concepts);
+      if (!parent || parent.id === c.id || seen.has(parent.id)) {
+        if (!parent) unmapped += 1;
+        return;
+      }
+      seen.add(parent.id);
+      list.push(parent);
+    });
     parents.set(c.id, list);
   });
 
@@ -63,18 +120,22 @@ function buildLayout(concepts) {
 
   const position = new Map(nodes.map((n) => [n.concept.id, n]));
   const edges = [];
+  const drawn = new Set();
   concepts.forEach((c) => {
     (parents.get(c.id) || []).forEach((parent) => {
       const from = position.get(parent.id);
       const to = position.get(c.id);
-      if (from && to) {
-        edges.push({
-          id: `${parent.id}-${c.id}`,
-          from,
-          to,
-          weak: (parent.mastery_score || 0) < 50,
-        });
-      }
+      const id = `${parent.id}-${c.id}`;
+      if (!from || !to || drawn.has(id)) return;
+      drawn.add(id);
+      edges.push({
+        id,
+        from,
+        to,
+        fromId: parent.id,
+        toId: c.id,
+        weak: (parent.mastery_score || 0) < 50,
+      });
     });
   });
 
@@ -82,34 +143,57 @@ function buildLayout(concepts) {
   return {
     nodes,
     edges,
+    unmapped,
     width: Math.max(columnCount * (NODE_W + GAP_X) - GAP_X, 300),
     height: Math.max(height, 160),
   };
 }
 
+// The whole dependency path around the selected concept, not just its neighbours: every
+// prerequisite above it and every concept that rests on it.
+function chainOf(edges, selectedId) {
+  if (!selectedId) return null;
+  const up = new Map();
+  const down = new Map();
+  edges.forEach((edge) => {
+    if (!up.has(edge.toId)) up.set(edge.toId, []);
+    up.get(edge.toId).push(edge.fromId);
+    if (!down.has(edge.fromId)) down.set(edge.fromId, []);
+    down.get(edge.fromId).push(edge.toId);
+  });
+
+  const ids = new Set([selectedId]);
+  const walk = (map) => {
+    const stack = [selectedId];
+    while (stack.length) {
+      const current = stack.pop();
+      (map.get(current) || []).forEach((next) => {
+        if (ids.has(next)) return;
+        ids.add(next);
+        stack.push(next);
+      });
+    }
+  };
+  walk(up);
+  walk(down);
+  return ids;
+}
+
 export default function ConceptGraph({ concepts, patterns = [], selectedId, onSelect }) {
-  const { nodes, edges, width, height } = useMemo(() => buildLayout(concepts), [concepts]);
+  const { nodes, edges, unmapped, width, height } = useMemo(() => buildLayout(concepts), [concepts]);
 
   const patternCount = useMemo(() => {
     const map = new Map();
     patterns
       .filter((p) => p.status !== "resolved")
       .forEach((p) => {
-        const key = (p.concept || "").trim().toLowerCase();
-        map.set(key, (map.get(key) || 0) + 1);
+        const name = key(p.concept);
+        map.set(name, (map.get(name) || 0) + 1);
       });
     return map;
   }, [patterns]);
 
-  const connected = useMemo(() => {
-    if (!selectedId) return null;
-    const ids = new Set([selectedId]);
-    edges.forEach((e) => {
-      if (e.from.concept.id === selectedId) ids.add(e.to.concept.id);
-      if (e.to.concept.id === selectedId) ids.add(e.from.concept.id);
-    });
-    return ids;
-  }, [edges, selectedId]);
+  const chain = useMemo(() => chainOf(edges, selectedId), [edges, selectedId]);
 
   if (!concepts.length) return null;
 
@@ -125,9 +209,24 @@ export default function ConceptGraph({ concepts, patterns = [], selectedId, onSe
           aria-label="Concept dependency graph"
         >
           <defs>
-            <marker id="aha-edge" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
-              <path d="M 0 0 L 8 4 L 0 8 z" fill="currentColor" />
-            </marker>
+            {[
+              { id: "aha-edge", fill: EDGE },
+              { id: "aha-edge-weak", fill: EDGE_WEAK },
+              { id: "aha-edge-hot", fill: EDGE_HOT },
+            ].map((marker) => (
+              <marker
+                key={marker.id}
+                id={marker.id}
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto"
+              >
+                <path d="M 0 0 L 8 4 L 0 8 z" fill={marker.fill} />
+              </marker>
+            ))}
           </defs>
 
           {edges.map((edge) => {
@@ -136,27 +235,30 @@ export default function ConceptGraph({ concepts, patterns = [], selectedId, onSe
             const x2 = edge.to.x;
             const y2 = edge.to.y + NODE_H / 2;
             const mid = (x1 + x2) / 2;
-            const highlight =
-              selectedId && (edge.from.concept.id === selectedId || edge.to.concept.id === selectedId);
+            const hot = chain ? chain.has(edge.fromId) && chain.has(edge.toId) : false;
+            const faded = chain && !hot;
+            const color = hot ? EDGE_HOT : edge.weak ? EDGE_WEAK : EDGE;
             return (
               <path
                 key={edge.id}
                 d={`M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`}
                 fill="none"
-                stroke={edge.weak ? "#F59E0B" : "#8B5CF6"}
-                strokeWidth={highlight ? 2 : 1.2}
-                strokeOpacity={highlight ? 0.95 : edge.weak ? 0.5 : 0.3}
-                strokeDasharray={edge.weak ? "4 3" : undefined}
-                markerEnd="url(#aha-edge)"
-              />
+                stroke={color}
+                strokeWidth={hot ? 2.4 : 1.6}
+                strokeOpacity={faded ? 0.16 : hot ? 1 : edge.weak ? 0.7 : 0.55}
+                strokeDasharray={edge.weak && !hot ? "5 4" : undefined}
+                markerEnd={`url(#${hot ? "aha-edge-hot" : edge.weak ? "aha-edge-weak" : "aha-edge"})`}
+              >
+                <title>{`${edge.from.concept.name} → ${edge.to.concept.name}`}</title>
+              </path>
             );
           })}
 
           {nodes.map((node) => {
             const concept = node.concept;
             const selected = concept.id === selectedId;
-            const dim = connected && !connected.has(concept.id);
-            const count = patternCount.get((concept.name || "").trim().toLowerCase()) || 0;
+            const dim = chain && !chain.has(concept.id);
+            const count = patternCount.get(key(concept.name)) || 0;
             return (
               <g
                 key={concept.id}
@@ -170,7 +272,7 @@ export default function ConceptGraph({ concepts, patterns = [], selectedId, onSe
                     onSelect(concept);
                   }
                 }}
-                style={{ cursor: "pointer", opacity: dim ? 0.5 : 1 }}
+                style={{ cursor: "pointer", opacity: dim ? 0.45 : 1 }}
               >
                 <rect
                   x={node.x}
@@ -180,7 +282,7 @@ export default function ConceptGraph({ concepts, patterns = [], selectedId, onSe
                   rx={12}
                   style={{
                     fill: "hsl(var(--card))",
-                    stroke: selected ? "#8B5CF6" : "hsl(var(--border))",
+                    stroke: selected ? EDGE : "hsl(var(--border))",
                     strokeWidth: selected ? 1.8 : 1,
                   }}
                 />
@@ -195,7 +297,7 @@ export default function ConceptGraph({ concepts, patterns = [], selectedId, onSe
                         ? "#22D3EE"
                         : concept.mastery_status === "needs_improvement"
                           ? "#F59E0B"
-                          : "#8B5CF6"
+                          : EDGE
                   }
                 />
                 <text
@@ -240,10 +342,10 @@ export default function ConceptGraph({ concepts, patterns = [], selectedId, onSe
 
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[10px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-px w-5 bg-[#8B5CF6]/60" /> prerequisite
+          <span className="h-[2px] w-5 bg-[#8B5CF6]" /> prerequisite
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-px w-5 border-t border-dashed border-[#F59E0B]" /> weak prerequisite
+          <span className="h-[2px] w-5 border-t-2 border-dashed border-[#F59E0B]" /> weak prerequisite
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="grid h-3 w-3 place-items-center rounded-full bg-[#F59E0B] text-[7px] font-bold text-[#09090F]">
@@ -251,6 +353,12 @@ export default function ConceptGraph({ concepts, patterns = [], selectedId, onSe
           </span>
           open misconceptions
         </span>
+        <span className="tnum">{edges.length} link{edges.length === 1 ? "" : "s"}</span>
+        {unmapped > 0 && (
+          <span>
+            {unmapped} prerequisite{unmapped === 1 ? "" : "s"} not on this map yet
+          </span>
+        )}
       </div>
     </div>
   );
