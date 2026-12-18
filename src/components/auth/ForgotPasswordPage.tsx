@@ -1,7 +1,7 @@
 import { ArrowLeft, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthLink, SubmitButton } from "@/components/auth/parts";
+import { AuthError, AuthLink, SubmitButton } from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { safeReturnTo } from "@/lib/authReturnTo";
@@ -10,19 +10,23 @@ import { getAppOrigin, getSupabase, isSupabaseConfigured } from "@/lib/supabase"
 export function ForgotPasswordPage() {
   const returnTo = safeReturnTo();
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (!isSupabaseConfigured) {
+      setError("Authentication backend is not configured yet.");
+      return;
+    }
+    setError("");
     setBusy(true);
     try {
-      if (isSupabaseConfigured) {
-        const origin = getAppOrigin();
-        await getSupabase().auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: `${origin}/reset-password`,
-        });
-      }
+      const origin = getAppOrigin();
+      await getSupabase().auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${origin}/auth/callback?next=/reset-password`,
+      });
     } catch {
       /* Deliberately keep identical response to avoid account enumeration. */
     } finally {
@@ -33,6 +37,7 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout title="Reset password" subtitle="We'll email you a secure link to choose a new password.">
+      <AuthError>{error}</AuthError>
       {sent ? (
         <p className="text-center text-[13.5px] leading-relaxed text-foreground">
           If an account exists for <span className="font-medium">{email}</span>, a password reset link is on

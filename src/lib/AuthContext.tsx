@@ -1,6 +1,11 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import {
+  fetchAuthProviderSettings,
+  getSupabase,
+  isSupabaseConfigured,
+  type AuthProviderSettings,
+} from "@/lib/supabase";
 import { ahaDb } from "@/services/ahaDb";
 import type { AuthenticatedUser, ExplanationStyle } from "@/types/database";
 
@@ -9,12 +14,29 @@ export interface AuthQueryResult {
   error: { type: string; message: string } | null;
 }
 
+function hasPendingAuthCallback(): boolean {
+  if (typeof window === "undefined") return false;
+  const search = new URLSearchParams(window.location.search);
+  const hash = window.location.hash;
+  return search.has("code") || search.has("token_hash") || hash.includes("access_token=");
+}
+
 async function resolveCurrentUser(): Promise<AuthQueryResult> {
   if (!isSupabaseConfigured) {
     return { user: null, error: null };
   }
 
   const supabase = getSupabase();
+
+  // Ensure Supabase finishes initializing and parsing any URL auth tokens before inspecting session.
+  if (hasPendingAuthCallback() && typeof supabase.auth.initialize === "function") {
+    try {
+      await supabase.auth.initialize();
+    } catch {
+      /* handled below or on /auth/callback */
+    }
+  }
+
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) {
     return { user: null, error: null };
@@ -62,6 +84,18 @@ export const authQuery = queryOptions({
   retry: false,
 });
 
+export const authProvidersQuery = queryOptions({
+  queryKey: ["auth", "providers"] as const,
+  queryFn: fetchAuthProviderSettings,
+  staleTime: 5 * 60_000,
+  retry: false,
+});
+
+export function useAuthProviders(): AuthProviderSettings {
+  const { data } = useQuery(authProvidersQuery);
+  return data ?? { email: true, google: false, autoconfirm: false };
+}
+
 interface AuthContextValue {
   user: AuthenticatedUser | null;
   isAuthenticated: boolean;
@@ -86,7 +120,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === "SIGNED_OUT") {
         queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
         queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
-      } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+      } else if (
+        event === "SIGNED_IN" ||
+        event === "TOKEN_REFRESHED" ||
+        event === "USER_UPDATED" ||
+        event === "PASSWORD_RECOVERY"
+      ) {
         void queryClient.invalidateQueries({ queryKey: authQuery.queryKey });
       }
     });

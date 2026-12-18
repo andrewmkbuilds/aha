@@ -1,10 +1,10 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import AppShell from "@/components/app/AppShell";
 import BrandLoader from "@/components/app/BrandLoader";
-import { AuthGateError, requireSignedIn } from "@/components/auth/AuthGate";
+import { AuthGateError, requireOnboarded } from "@/components/auth/AuthGate";
 
 export const Route = createFileRoute("/_authed")({
-  beforeLoad: requireSignedIn,
+  beforeLoad: requireOnboarded,
   errorComponent: AuthGateError,
   pendingComponent: () => <BrandLoader label="Opening your workspace" />,
   component: AuthedLayout,

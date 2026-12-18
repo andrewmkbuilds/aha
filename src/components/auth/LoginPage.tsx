@@ -1,22 +1,36 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Lock, Mail } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import {
+  AuthError,
+  AuthLink,
+  GoogleAuthSection,
+  SubmitButton,
+  readUrlAuthError,
+} from "@/components/auth/parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/AuthContext";
 import { safeReturnTo } from "@/lib/authReturnTo";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { getAppOrigin, getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
-export function LoginPage() {
+export function LoginPage({ initialError }: { initialError?: string }) {
   const returnTo = safeReturnTo();
   const navigate = useNavigate();
   const { refresh } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => initialError || readUrlAuthError());
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [resending, setResending] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const fromUrl = initialError || readUrlAuthError();
+    if (fromUrl) setError(fromUrl);
+  }, [initialError]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -25,6 +39,7 @@ export function LoginPage() {
       return;
     }
     setError("");
+    setNeedsConfirmation(false);
     setBusy(true);
     try {
       const { error: signInError } = await getSupabase().auth.signInWithPassword({
@@ -32,15 +47,26 @@ export function LoginPage() {
         password,
       });
       if (signInError) {
-        setError(signInError.message || "Invalid email or password.");
+        const msg = signInError.message || "Invalid email or password.";
+        if (/email not confirmed/i.test(msg)) {
+          setNeedsConfirmation(true);
+          setError("Please confirm your email address before signing in.");
+        } else {
+          setError(msg);
+        }
         setBusy(false);
         return;
       }
       const { user } = await refresh();
-      if (user && !user.onboarded) {
-        await navigate({ to: "/onboarding" });
+      if (!user) {
+        setError("Signed in, but your profile could not be loaded. Please try again.");
+        setBusy(false);
+        return;
+      }
+      if (!user.onboarded) {
+        await navigate({ to: "/onboarding", replace: true });
       } else {
-        window.location.assign(returnTo || "/dashboard");
+        await navigate({ href: returnTo || "/dashboard", replace: true });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid email or password.");
@@ -48,11 +74,45 @@ export function LoginPage() {
     }
   }
 
+  async function resendConfirmation() {
+    if (!email.trim() || !isSupabaseConfigured) return;
+    setResending(true);
+    try {
+      const { error: resendErr } = await getSupabase().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${getAppOrigin()}/auth/callback?next=/onboarding`,
+        },
+      });
+      if (resendErr) {
+        toast.error(resendErr.message || "Could not resend confirmation email.");
+      } else {
+        toast.success("Confirmation email sent. Check your inbox.");
+      }
+    } catch {
+      toast.error("Could not resend confirmation email.");
+    } finally {
+      setResending(false);
+    }
+  }
+
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to pick up your learning where you left off.">
-      <GoogleButton returnTo={returnTo} onError={setError} />
-      <OrDivider />
-      <AuthError>{error}</AuthError>
+      <GoogleAuthSection returnTo={returnTo} onError={setError} />
+      <AuthError>
+        {error}
+        {needsConfirmation && (
+          <button
+            type="button"
+            disabled={resending}
+            onClick={() => void resendConfirmation()}
+            className="mt-2 block text-xs font-medium underline underline-offset-4 hover:opacity-80 disabled:opacity-50"
+          >
+            {resending ? "Sending confirmation link…" : "Resend confirmation email"}
+          </button>
+        )}
+      </AuthError>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="login-email">Email</Label>

@@ -1,27 +1,38 @@
-const AUTH_PAGES = new Set(["/login", "/register", "/forgot-password", "/reset-password"]);
+const AUTH_PAGES = new Set(["/login", "/register", "/forgot-password", "/reset-password", "/auth/callback"]);
 
-export function sanitizeReturnTo(raw?: string | null): string {
-  if (!raw || typeof window === "undefined") return "/dashboard";
+const STRIP_PARAMS = [
+  "returnTo",
+  "from_url",
+  "code",
+  "token_hash",
+  "type",
+  "error",
+  "error_code",
+  "error_description",
+];
+
+export function sanitizeReturnTo(raw?: string | null, fallback = "/dashboard"): string {
+  if (!raw || typeof window === "undefined") return fallback;
   try {
     const url = new URL(raw, window.location.origin);
-    if (url.origin !== window.location.origin) return "/dashboard";
-    for (const param of ["returnTo", "from_url", "code", "error", "error_description"]) {
+    if (url.origin !== window.location.origin) return fallback;
+    for (const param of STRIP_PARAMS) {
       url.searchParams.delete(param);
     }
     const normalized = url.pathname.replace(/\/+$/, "") || "/";
-    if (AUTH_PAGES.has(normalized)) return "/dashboard";
+    if (AUTH_PAGES.has(normalized)) return fallback;
     const path = url.pathname + url.search;
-    if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return "/dashboard";
+    if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return fallback;
     return path;
   } catch {
-    return "/dashboard";
+    return fallback;
   }
 }
 
 export function safeReturnTo(search?: string): string {
   if (typeof window === "undefined") return "/dashboard";
   const params = new URLSearchParams(search ?? window.location.search);
-  return sanitizeReturnTo(params.get("returnTo") || params.get("from_url"));
+  return sanitizeReturnTo(params.get("returnTo") || params.get("from_url") || params.get("next"));
 }
 
 export function returnToSearch(returnTo?: string): { returnTo?: string } {

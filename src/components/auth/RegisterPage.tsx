@@ -1,8 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Lock, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { AuthLayout } from "@/components/auth/AuthLayout";
-import { AuthError, AuthLink, GoogleButton, OrDivider, SubmitButton } from "@/components/auth/parts";
+import { AuthError, AuthLink, GoogleAuthSection, SubmitButton } from "@/components/auth/parts";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/AuthContext";
@@ -18,6 +20,7 @@ export function RegisterPage() {
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resending, setResending] = useState(false);
   const [pendingEmailConfirmation, setPendingEmailConfirmation] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -43,7 +46,7 @@ export function RegisterPage() {
         email: email.trim(),
         password,
         options: {
-          emailRedirectTo: `${origin}/onboarding`,
+          emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
         },
       });
 
@@ -55,7 +58,14 @@ export function RegisterPage() {
 
       if (data.session) {
         await refresh();
-        await navigate({ to: "/onboarding" });
+        await navigate({ to: "/onboarding", replace: true });
+        return;
+      }
+
+      // Supabase returns an empty identities array when an account already exists.
+      if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setError("An account with this email already exists. Try signing in or resetting your password.");
+        setBusy(false);
         return;
       }
 
@@ -64,6 +74,29 @@ export function RegisterPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create your account.");
       setBusy(false);
+    }
+  }
+
+  async function resend() {
+    if (!email.trim() || !isSupabaseConfigured) return;
+    setResending(true);
+    try {
+      const { error: resendErr } = await getSupabase().auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: {
+          emailRedirectTo: `${getAppOrigin()}/auth/callback?next=/onboarding`,
+        },
+      });
+      if (resendErr) {
+        toast.error(resendErr.message || "Could not resend confirmation email.");
+      } else {
+        toast.success("Confirmation email sent again.");
+      }
+    } catch {
+      toast.error("Could not resend confirmation email.");
+    } finally {
+      setResending(false);
     }
   }
 
@@ -78,6 +111,15 @@ export function RegisterPage() {
             We sent a confirmation link to <span className="font-medium text-foreground">{email}</span>. Open
             it to finish setting up your learning profile.
           </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={resending}
+            onClick={() => void resend()}
+            className="mt-5 h-10 rounded-full px-5 text-[13px]"
+          >
+            {resending ? "Sending…" : "Resend confirmation email"}
+          </Button>
           <p className="mt-6 text-[13px] text-muted-foreground">
             Already confirmed?{" "}
             <AuthLink to="/login" returnTo={returnTo}>
@@ -91,8 +133,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout title="Create your account" subtitle="Start diagnosing what you actually understand.">
-      <GoogleButton returnTo={returnTo} onError={setError} />
-      <OrDivider />
+      <GoogleAuthSection returnTo={returnTo} onError={setError} />
       <AuthError>{error}</AuthError>
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
