@@ -6,13 +6,13 @@ import { useAuth } from "@/lib/AuthContext";
 import { useTheme } from "@/lib/theme";
 
 const LINKS = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Features", href: "#features" },
-  { label: "Knowledge map", href: "#knowledge-map" },
-  { label: "FAQ", href: "#faq" },
-];
+  { label: "How it works", hash: "how-it-works" },
+  { label: "Features", hash: "features" },
+  { label: "Knowledge map", hash: "knowledge-map" },
+  { label: "FAQ", hash: "faq" },
+] as const;
 
-export default function SiteNav() {
+export default function SiteNav({ solid = false }: { solid?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
@@ -25,14 +25,15 @@ export default function SiteNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Over the dark WebGL hero at scroll top, keep light foregrounds; once scrolled,
-  // adapt smoothly to the active light/dark theme so light mode stays crisp and legible.
-  const solidLight = (scrolled || open) && theme === "light";
+  // Over the dark WebGL hero at scroll top, keep light foregrounds; once scrolled
+  // (or on solid inner pages like /privacy and /terms), adapt smoothly to the active theme.
+  const isSolid = solid || scrolled || open;
+  const solidLight = isSolid && theme === "light";
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || open
+        isSolid
           ? solidLight
             ? "border-b border-border bg-background/90 text-foreground backdrop-blur-xl"
             : "border-b border-white/10 bg-[#09090F]/85 text-[#F4F4F8] backdrop-blur-xl"
@@ -47,9 +48,10 @@ export default function SiteNav() {
 
         <div className="hidden items-center gap-7 lg:flex">
           {LINKS.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
+            <Link
+              key={l.hash}
+              to="/"
+              hash={l.hash}
               className={`whitespace-nowrap text-[13.5px] transition-colors ${
                 solidLight
                   ? "text-muted-foreground hover:text-foreground"
@@ -57,7 +59,7 @@ export default function SiteNav() {
               }`}
             >
               {l.label}
-            </a>
+            </Link>
           ))}
         </div>
 
@@ -116,9 +118,10 @@ export default function SiteNav() {
         >
           <div className="flex flex-col">
             {LINKS.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
+              <Link
+                key={l.hash}
+                to="/"
+                hash={l.hash}
                 onClick={() => setOpen(false)}
                 className={`py-2.5 text-sm ${
                   solidLight
@@ -127,7 +130,7 @@ export default function SiteNav() {
                 }`}
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
             <Link
               to="/login"

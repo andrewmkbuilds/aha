@@ -118,6 +118,17 @@ function ProfileBlock() {
           <LogOut className="h-3.5 w-3.5" />
         </button>
       </div>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-2 pt-1.5 text-[11px] text-muted-foreground">
+        <Link to="/privacy" className="transition-colors hover:text-foreground">
+          Privacy Policy
+        </Link>
+        <span aria-hidden="true" className="text-border">
+          ·
+        </span>
+        <Link to="/terms" className="transition-colors hover:text-foreground">
+          Terms of Service
+        </Link>
+      </div>
     </div>
   );
 }

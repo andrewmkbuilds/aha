@@ -1,22 +1,35 @@
 import { Link } from "@tanstack/react-router";
 import BrandMark from "@/components/app/BrandMark";
 
-const COLUMNS = [
+interface FooterLink {
+  label: string;
+  to: "/" | "/register" | "/login" | "/dashboard" | "/privacy" | "/terms";
+  hash?: string;
+}
+
+const COLUMNS: ReadonlyArray<{ title: string; links: readonly FooterLink[] }> = [
   {
     title: "Product",
     links: [
-      { label: "How it works", href: "#how-it-works" },
-      { label: "Features", href: "#features" },
-      { label: "Knowledge map", href: "#knowledge-map" },
-      { label: "FAQ", href: "#faq" },
+      { label: "How it works", to: "/", hash: "how-it-works" },
+      { label: "Features", to: "/", hash: "features" },
+      { label: "Knowledge map", to: "/", hash: "knowledge-map" },
+      { label: "FAQ", to: "/", hash: "faq" },
     ],
   },
   {
     title: "Start",
     links: [
-      { label: "Create an account", to: "/register" as const },
-      { label: "Sign in", to: "/login" as const },
-      { label: "Dashboard", to: "/dashboard" as const },
+      { label: "Create an account", to: "/register" },
+      { label: "Sign in", to: "/login" },
+      { label: "Dashboard", to: "/dashboard" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy Policy", to: "/privacy" },
+      { label: "Terms of Service", to: "/terms" },
     ],
   },
 ];
@@ -27,17 +40,17 @@ export default function SiteFooter() {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-10">
         <div className="flex flex-col justify-between gap-10 sm:flex-row">
           <div className="max-w-xs">
-            <div className="flex items-center gap-2.5">
+            <Link to="/" className="inline-flex items-center gap-2.5" aria-label="AHA home">
               <BrandMark size="md" />
               <span className="text-[17px] font-semibold text-[#F4F4F8]">AHA</span>
-            </div>
+            </Link>
             <p className="mt-4 text-[13.5px] leading-relaxed text-[#8B8798]">
               Don&apos;t just learn it. Understand it. Built for high school students who want proof that the
               learning actually landed.
             </p>
           </div>
 
-          <div className="flex gap-16">
+          <div className="grid grid-cols-2 gap-x-10 gap-y-8 sm:flex sm:flex-wrap sm:gap-x-14 sm:gap-y-8">
             {COLUMNS.map((col) => (
               <div key={col.title}>
                 <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#6F6B80]">
@@ -46,21 +59,13 @@ export default function SiteFooter() {
                 <ul className="mt-4 space-y-2.5">
                   {col.links.map((l) => (
                     <li key={l.label}>
-                      {"to" in l ? (
-                        <Link
-                          to={l.to}
-                          className="text-[13.5px] text-[#A9A5B8] transition-colors hover:text-[#F4F4F8]"
-                        >
-                          {l.label}
-                        </Link>
-                      ) : (
-                        <a
-                          href={l.href}
-                          className="text-[13.5px] text-[#A9A5B8] transition-colors hover:text-[#F4F4F8]"
-                        >
-                          {l.label}
-                        </a>
-                      )}
+                      <Link
+                        to={l.to}
+                        hash={l.hash}
+                        className="text-[13.5px] text-[#A9A5B8] transition-colors hover:text-[#F4F4F8]"
+                      >
+                        {l.label}
+                      </Link>
                     </li>
                   ))}
                 </ul>

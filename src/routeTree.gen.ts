@@ -8,349 +8,389 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root";
-import { Route as IndexRouteImport } from "./routes/index";
-import { Route as AuthedRouteImport } from "./routes/_authed";
-import { Route as ForgotPasswordRouteImport } from "./routes/forgot-password";
-import { Route as LoginRouteImport } from "./routes/login";
-import { Route as OnboardingRouteImport } from "./routes/onboarding";
-import { Route as RegisterRouteImport } from "./routes/register";
-import { Route as ResetPasswordRouteImport } from "./routes/reset-password";
-import { Route as AuthedAnalyticsRouteImport } from "./routes/_authed/analytics";
-import { Route as AuthedDashboardRouteImport } from "./routes/_authed/dashboard";
-import { Route as AuthedExplainRouteImport } from "./routes/_authed/explain";
-import { Route as AuthedKnowledgeMapRouteImport } from "./routes/_authed/knowledge-map";
-import { Route as AuthedLearnRouteImport } from "./routes/_authed/learn";
-import { Route as AuthedRevisionRouteImport } from "./routes/_authed/revision";
-import { Route as AuthedSettingsRouteImport } from "./routes/_authed/settings";
-import { Route as AuthedUnderstandingRouteImport } from "./routes/_authed/understanding";
-import { Route as AuthCallbackRouteImport } from "./routes/auth/callback";
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthedAnalyticsRouteImport } from './routes/_authed/analytics'
+import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
+import { Route as AuthedExplainRouteImport } from './routes/_authed/explain'
+import { Route as AuthedKnowledgeMapRouteImport } from './routes/_authed/knowledge-map'
+import { Route as AuthedLearnRouteImport } from './routes/_authed/learn'
+import { Route as AuthedRevisionRouteImport } from './routes/_authed/revision'
+import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedUnderstandingRouteImport } from './routes/_authed/understanding'
+import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 
 const IndexRoute = IndexRouteImport.update({
-  id: "/",
-  path: "/",
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const AuthedRoute = AuthedRouteImport.update({
-  id: "/_authed",
+  id: '/_authed',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: "/forgot-password",
-  path: "/forgot-password",
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const LoginRoute = LoginRouteImport.update({
-  id: "/login",
-  path: "/login",
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
-  id: "/onboarding",
-  path: "/onboarding",
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
-  id: "/register",
-  path: "/register",
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: "/reset-password",
-  path: "/reset-password",
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedAnalyticsRoute = AuthedAnalyticsRouteImport.update({
-  id: "/analytics",
-  path: "/analytics",
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedDashboardRoute = AuthedDashboardRouteImport.update({
-  id: "/dashboard",
-  path: "/dashboard",
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedExplainRoute = AuthedExplainRouteImport.update({
-  id: "/explain",
-  path: "/explain",
+  id: '/explain',
+  path: '/explain',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedKnowledgeMapRoute = AuthedKnowledgeMapRouteImport.update({
-  id: "/knowledge-map",
-  path: "/knowledge-map",
+  id: '/knowledge-map',
+  path: '/knowledge-map',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedLearnRoute = AuthedLearnRouteImport.update({
-  id: "/learn",
-  path: "/learn",
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedRevisionRoute = AuthedRevisionRouteImport.update({
-  id: "/revision",
-  path: "/revision",
+  id: '/revision',
+  path: '/revision',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
-  id: "/settings",
-  path: "/settings",
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthedUnderstandingRoute = AuthedUnderstandingRouteImport.update({
-  id: "/understanding",
-  path: "/understanding",
+  id: '/understanding',
+  path: '/understanding',
   getParentRoute: () => AuthedRoute,
-} as any);
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
-  id: "/auth/callback",
-  path: "/auth/callback",
+  id: '/auth/callback',
+  path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
-} as any);
+} as any)
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute;
-  "/forgot-password": typeof ForgotPasswordRoute;
-  "/login": typeof LoginRoute;
-  "/onboarding": typeof OnboardingRoute;
-  "/register": typeof RegisterRoute;
-  "/reset-password": typeof ResetPasswordRoute;
-  "/analytics": typeof AuthedAnalyticsRoute;
-  "/dashboard": typeof AuthedDashboardRoute;
-  "/explain": typeof AuthedExplainRoute;
-  "/knowledge-map": typeof AuthedKnowledgeMapRoute;
-  "/learn": typeof AuthedLearnRoute;
-  "/revision": typeof AuthedRevisionRoute;
-  "/settings": typeof AuthedSettingsRoute;
-  "/understanding": typeof AuthedUnderstandingRoute;
-  "/auth/callback": typeof AuthCallbackRoute;
+  '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
+  '/privacy': typeof PrivacyRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
+  '/analytics': typeof AuthedAnalyticsRoute
+  '/dashboard': typeof AuthedDashboardRoute
+  '/explain': typeof AuthedExplainRoute
+  '/knowledge-map': typeof AuthedKnowledgeMapRoute
+  '/learn': typeof AuthedLearnRoute
+  '/revision': typeof AuthedRevisionRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/understanding': typeof AuthedUnderstandingRoute
+  '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute;
-  "/forgot-password": typeof ForgotPasswordRoute;
-  "/login": typeof LoginRoute;
-  "/onboarding": typeof OnboardingRoute;
-  "/register": typeof RegisterRoute;
-  "/reset-password": typeof ResetPasswordRoute;
-  "/analytics": typeof AuthedAnalyticsRoute;
-  "/dashboard": typeof AuthedDashboardRoute;
-  "/explain": typeof AuthedExplainRoute;
-  "/knowledge-map": typeof AuthedKnowledgeMapRoute;
-  "/learn": typeof AuthedLearnRoute;
-  "/revision": typeof AuthedRevisionRoute;
-  "/settings": typeof AuthedSettingsRoute;
-  "/understanding": typeof AuthedUnderstandingRoute;
-  "/auth/callback": typeof AuthCallbackRoute;
+  '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
+  '/privacy': typeof PrivacyRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
+  '/analytics': typeof AuthedAnalyticsRoute
+  '/dashboard': typeof AuthedDashboardRoute
+  '/explain': typeof AuthedExplainRoute
+  '/knowledge-map': typeof AuthedKnowledgeMapRoute
+  '/learn': typeof AuthedLearnRoute
+  '/revision': typeof AuthedRevisionRoute
+  '/settings': typeof AuthedSettingsRoute
+  '/understanding': typeof AuthedUnderstandingRoute
+  '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport;
-  "/": typeof IndexRoute;
-  "/_authed": typeof AuthedRouteWithChildren;
-  "/forgot-password": typeof ForgotPasswordRoute;
-  "/login": typeof LoginRoute;
-  "/onboarding": typeof OnboardingRoute;
-  "/register": typeof RegisterRoute;
-  "/reset-password": typeof ResetPasswordRoute;
-  "/_authed/analytics": typeof AuthedAnalyticsRoute;
-  "/_authed/dashboard": typeof AuthedDashboardRoute;
-  "/_authed/explain": typeof AuthedExplainRoute;
-  "/_authed/knowledge-map": typeof AuthedKnowledgeMapRoute;
-  "/_authed/learn": typeof AuthedLearnRoute;
-  "/_authed/revision": typeof AuthedRevisionRoute;
-  "/_authed/settings": typeof AuthedSettingsRoute;
-  "/_authed/understanding": typeof AuthedUnderstandingRoute;
-  "/auth/callback": typeof AuthCallbackRoute;
+  __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
+  '/_authed': typeof AuthedRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
+  '/privacy': typeof PrivacyRoute
+  '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
+  '/_authed/analytics': typeof AuthedAnalyticsRoute
+  '/_authed/dashboard': typeof AuthedDashboardRoute
+  '/_authed/explain': typeof AuthedExplainRoute
+  '/_authed/knowledge-map': typeof AuthedKnowledgeMapRoute
+  '/_authed/learn': typeof AuthedLearnRoute
+  '/_authed/revision': typeof AuthedRevisionRoute
+  '/_authed/settings': typeof AuthedSettingsRoute
+  '/_authed/understanding': typeof AuthedUnderstandingRoute
+  '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath;
+  fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | "/"
-    | "/forgot-password"
-    | "/login"
-    | "/onboarding"
-    | "/register"
-    | "/reset-password"
-    | "/analytics"
-    | "/dashboard"
-    | "/explain"
-    | "/knowledge-map"
-    | "/learn"
-    | "/revision"
-    | "/settings"
-    | "/understanding"
-    | "/auth/callback";
-  fileRoutesByTo: FileRoutesByTo;
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/onboarding'
+    | '/privacy'
+    | '/register'
+    | '/reset-password'
+    | '/terms'
+    | '/analytics'
+    | '/dashboard'
+    | '/explain'
+    | '/knowledge-map'
+    | '/learn'
+    | '/revision'
+    | '/settings'
+    | '/understanding'
+    | '/auth/callback'
+  fileRoutesByTo: FileRoutesByTo
   to:
-    | "/"
-    | "/forgot-password"
-    | "/login"
-    | "/onboarding"
-    | "/register"
-    | "/reset-password"
-    | "/analytics"
-    | "/dashboard"
-    | "/explain"
-    | "/knowledge-map"
-    | "/learn"
-    | "/revision"
-    | "/settings"
-    | "/understanding"
-    | "/auth/callback";
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/onboarding'
+    | '/privacy'
+    | '/register'
+    | '/reset-password'
+    | '/terms'
+    | '/analytics'
+    | '/dashboard'
+    | '/explain'
+    | '/knowledge-map'
+    | '/learn'
+    | '/revision'
+    | '/settings'
+    | '/understanding'
+    | '/auth/callback'
   id:
-    | "__root__"
-    | "/"
-    | "/_authed"
-    | "/forgot-password"
-    | "/login"
-    | "/onboarding"
-    | "/register"
-    | "/reset-password"
-    | "/_authed/analytics"
-    | "/_authed/dashboard"
-    | "/_authed/explain"
-    | "/_authed/knowledge-map"
-    | "/_authed/learn"
-    | "/_authed/revision"
-    | "/_authed/settings"
-    | "/_authed/understanding"
-    | "/auth/callback";
-  fileRoutesById: FileRoutesById;
+    | '__root__'
+    | '/'
+    | '/_authed'
+    | '/forgot-password'
+    | '/login'
+    | '/onboarding'
+    | '/privacy'
+    | '/register'
+    | '/reset-password'
+    | '/terms'
+    | '/_authed/analytics'
+    | '/_authed/dashboard'
+    | '/_authed/explain'
+    | '/_authed/knowledge-map'
+    | '/_authed/learn'
+    | '/_authed/revision'
+    | '/_authed/settings'
+    | '/_authed/understanding'
+    | '/auth/callback'
+  fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute;
-  AuthedRoute: typeof AuthedRouteWithChildren;
-  ForgotPasswordRoute: typeof ForgotPasswordRoute;
-  LoginRoute: typeof LoginRoute;
-  OnboardingRoute: typeof OnboardingRoute;
-  RegisterRoute: typeof RegisterRoute;
-  ResetPasswordRoute: typeof ResetPasswordRoute;
-  AuthCallbackRoute: typeof AuthCallbackRoute;
+  IndexRoute: typeof IndexRoute
+  AuthedRoute: typeof AuthedRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
+  OnboardingRoute: typeof OnboardingRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  TermsRoute: typeof TermsRoute
+  AuthCallbackRoute: typeof AuthCallbackRoute
 }
 
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    "/": {
-      id: "/";
-      path: "/";
-      fullPath: "/";
-      preLoaderRoute: typeof IndexRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_authed": {
-      id: "/_authed";
-      path: "";
-      fullPath: "/";
-      preLoaderRoute: typeof AuthedRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/forgot-password": {
-      id: "/forgot-password";
-      path: "/forgot-password";
-      fullPath: "/forgot-password";
-      preLoaderRoute: typeof ForgotPasswordRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/login": {
-      id: "/login";
-      path: "/login";
-      fullPath: "/login";
-      preLoaderRoute: typeof LoginRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/onboarding": {
-      id: "/onboarding";
-      path: "/onboarding";
-      fullPath: "/onboarding";
-      preLoaderRoute: typeof OnboardingRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/register": {
-      id: "/register";
-      path: "/register";
-      fullPath: "/register";
-      preLoaderRoute: typeof RegisterRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/reset-password": {
-      id: "/reset-password";
-      path: "/reset-password";
-      fullPath: "/reset-password";
-      preLoaderRoute: typeof ResetPasswordRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    "/_authed/analytics": {
-      id: "/_authed/analytics";
-      path: "/analytics";
-      fullPath: "/analytics";
-      preLoaderRoute: typeof AuthedAnalyticsRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/dashboard": {
-      id: "/_authed/dashboard";
-      path: "/dashboard";
-      fullPath: "/dashboard";
-      preLoaderRoute: typeof AuthedDashboardRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/explain": {
-      id: "/_authed/explain";
-      path: "/explain";
-      fullPath: "/explain";
-      preLoaderRoute: typeof AuthedExplainRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/knowledge-map": {
-      id: "/_authed/knowledge-map";
-      path: "/knowledge-map";
-      fullPath: "/knowledge-map";
-      preLoaderRoute: typeof AuthedKnowledgeMapRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/learn": {
-      id: "/_authed/learn";
-      path: "/learn";
-      fullPath: "/learn";
-      preLoaderRoute: typeof AuthedLearnRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/revision": {
-      id: "/_authed/revision";
-      path: "/revision";
-      fullPath: "/revision";
-      preLoaderRoute: typeof AuthedRevisionRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/settings": {
-      id: "/_authed/settings";
-      path: "/settings";
-      fullPath: "/settings";
-      preLoaderRoute: typeof AuthedSettingsRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/_authed/understanding": {
-      id: "/_authed/understanding";
-      path: "/understanding";
-      fullPath: "/understanding";
-      preLoaderRoute: typeof AuthedUnderstandingRouteImport;
-      parentRoute: typeof AuthedRoute;
-    };
-    "/auth/callback": {
-      id: "/auth/callback";
-      path: "/auth/callback";
-      fullPath: "/auth/callback";
-      preLoaderRoute: typeof AuthCallbackRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed': {
+      id: '/_authed'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed/analytics': {
+      id: '/_authed/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AuthedAnalyticsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/dashboard': {
+      id: '/_authed/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthedDashboardRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/explain': {
+      id: '/_authed/explain'
+      path: '/explain'
+      fullPath: '/explain'
+      preLoaderRoute: typeof AuthedExplainRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/knowledge-map': {
+      id: '/_authed/knowledge-map'
+      path: '/knowledge-map'
+      fullPath: '/knowledge-map'
+      preLoaderRoute: typeof AuthedKnowledgeMapRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/learn': {
+      id: '/_authed/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof AuthedLearnRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/revision': {
+      id: '/_authed/revision'
+      path: '/revision'
+      fullPath: '/revision'
+      preLoaderRoute: typeof AuthedRevisionRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/settings': {
+      id: '/_authed/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthedSettingsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/understanding': {
+      id: '/_authed/understanding'
+      path: '/understanding'
+      fullPath: '/understanding'
+      preLoaderRoute: typeof AuthedUnderstandingRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/auth/callback': {
+      id: '/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthedRouteChildren {
-  AuthedAnalyticsRoute: typeof AuthedAnalyticsRoute;
-  AuthedDashboardRoute: typeof AuthedDashboardRoute;
-  AuthedExplainRoute: typeof AuthedExplainRoute;
-  AuthedKnowledgeMapRoute: typeof AuthedKnowledgeMapRoute;
-  AuthedLearnRoute: typeof AuthedLearnRoute;
-  AuthedRevisionRoute: typeof AuthedRevisionRoute;
-  AuthedSettingsRoute: typeof AuthedSettingsRoute;
-  AuthedUnderstandingRoute: typeof AuthedUnderstandingRoute;
+  AuthedAnalyticsRoute: typeof AuthedAnalyticsRoute
+  AuthedDashboardRoute: typeof AuthedDashboardRoute
+  AuthedExplainRoute: typeof AuthedExplainRoute
+  AuthedKnowledgeMapRoute: typeof AuthedKnowledgeMapRoute
+  AuthedLearnRoute: typeof AuthedLearnRoute
+  AuthedRevisionRoute: typeof AuthedRevisionRoute
+  AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedUnderstandingRoute: typeof AuthedUnderstandingRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -362,9 +402,10 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedRevisionRoute: AuthedRevisionRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedUnderstandingRoute: AuthedUnderstandingRoute,
-};
+}
 
-const AuthedRouteWithChildren = AuthedRoute._addFileChildren(AuthedRouteChildren);
+const AuthedRouteWithChildren =
+  AuthedRoute._addFileChildren(AuthedRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -372,8 +413,12 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
+  PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TermsRoute: TermsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
-};
-export const routeTree = rootRouteImport._addFileChildren(rootRouteChildren)._addFileTypes<FileRouteTypes>();
+}
+export const routeTree = rootRouteImport
+  ._addFileChildren(rootRouteChildren)
+  ._addFileTypes<FileRouteTypes>()

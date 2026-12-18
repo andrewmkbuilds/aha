@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Check, FileText, Loader2, LogOut, Moon, Sun, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -336,7 +336,18 @@ function SettingsPage() {
         </p>
       </section>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <nav aria-label="Legal" className="flex items-center gap-3 text-[11.5px] text-muted-foreground">
+          <Link to="/privacy" className="transition-colors hover:text-foreground">
+            Privacy Policy
+          </Link>
+          <span aria-hidden="true" className="text-border">
+            ·
+          </span>
+          <Link to="/terms" className="transition-colors hover:text-foreground">
+            Terms of Service
+          </Link>
+        </nav>
         <button
           type="button"
           onClick={() => void navigate({ to: "/dashboard" })}

@@ -39,6 +39,21 @@ export function AuthLayout({ title, subtitle, footer, children }: AuthLayoutProp
         </div>
 
         {footer && <p className="mt-6 text-center text-[12.5px] text-muted-foreground">{footer}</p>}
+
+        <nav
+          aria-label="Legal"
+          className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11.5px] text-muted-foreground"
+        >
+          <Link to="/privacy" className="transition-colors hover:text-foreground">
+            Privacy Policy
+          </Link>
+          <span aria-hidden="true" className="text-border">
+            ·
+          </span>
+          <Link to="/terms" className="transition-colors hover:text-foreground">
+            Terms of Service
+          </Link>
+        </nav>
       </div>
     </div>
   );
