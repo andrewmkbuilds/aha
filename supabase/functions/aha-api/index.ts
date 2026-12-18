@@ -1291,20 +1291,20 @@ Deno.serve(async (req: Request) => {
           });
 
           const cleanObs = observations.filter((o) => o.note).slice(0, 6);
+          const now = new Date().toISOString();
+          let patterns: Array<{
+            name: string;
+            description: string;
+            reasoning_error: string;
+            correct_reasoning: string;
+            concept: string;
+            related_concepts: string[];
+            prerequisite_gaps: string[];
+            evidence_quote: string;
+            origin: "ai" | "diagnosis";
+          }> = [];
 
           if (cleanObs.length) {
-            let patterns: Array<{
-              name: string;
-              description: string;
-              reasoning_error: string;
-              correct_reasoning: string;
-              concept: string;
-              related_concepts: string[];
-              prerequisite_gaps: string[];
-              evidence_quote: string;
-              origin: "ai" | "diagnosis";
-            }> = [];
-
             try {
               const res = await consolidateMisconceptions({
                 subject: session.subject,
@@ -1329,7 +1329,6 @@ Deno.serve(async (req: Request) => {
               }));
             }
 
-            const now = new Date().toISOString();
             for (const pattern of patterns) {
               const key = slugify(pattern.name);
               const match =
@@ -1388,22 +1387,22 @@ Deno.serve(async (req: Request) => {
                 created += 1;
               }
             }
+          }
 
-            if (session.mastery_status === "mastered") {
-              const open = inputs.patterns.filter(
-                (p) => norm(p.concept) === norm(session.concept) && p.status !== "resolved",
+          if (session.mastery_status === "mastered") {
+            const open = inputs.patterns.filter(
+              (p) => norm(p.concept) === norm(session.concept) && p.status !== "resolved",
+            );
+            for (const item of open) {
+              const observedNow = patterns.some(
+                (p) => slugify(p.name) === item.key || similarNames(p.name, item.name),
               );
-              for (const item of open) {
-                const observedNow = patterns.some(
-                  (p) => slugify(p.name) === item.key || similarNames(p.name, item.name),
-                );
-                if (!observedNow) {
-                  await db
-                    .from("misconception_patterns")
-                    .update({ status: "resolved", resolved_at: now })
-                    .eq("id", item.id)
-                    .eq("user_id", user.id);
-                }
+              if (!observedNow) {
+                await db
+                  .from("misconception_patterns")
+                  .update({ status: "resolved", resolved_at: now })
+                  .eq("id", item.id)
+                  .eq("user_id", user.id);
               }
             }
           }
