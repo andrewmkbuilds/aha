@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(260 120) rotate(35) scale(640 420)">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#09090F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1020 520) rotate(180) scale(520 340)">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#09090F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="60%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="accent-text" x1="0" y1="0" x2="540" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F4F8"/>
+      <stop offset="55%" stop-color="#C4B5FD"/>
+      <stop offset="100%" stop-color="#67E8F9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#09090F"/>
+  <rect width="1200" height="630" fill="url(#g1)"/>
+  <rect width="1200" height="630" fill="url(#g2)"/>
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="#12121B" fill-opacity="0.86" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <g transform="translate(104, 108)">
+    <rect width="52" height="52" rx="13" fill="url(#brand)"/>
+    <path d="M26 11L38.5 38H32.5L29.8 31.6H22.2L19.5 38H13.5L26 11ZM26 20.4L24 27H28L26 20.4Z" fill="#FFFFFF"/>
+    <text x="70" y="34" fill="#F4F4F8" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.02em">AHA</text>
+    <text x="148" y="33" fill="#8B8798" font-family="JetBrains Mono, monospace" font-size="14" letter-spacing="0.16em">LEARNING INTELLIGENCE</text>
+  </g>
+  <text x="104" y="276" fill="#F4F4F8" font-family="Inter, system-ui, sans-serif" font-size="68" font-weight="500" letter-spacing="-0.04em">Don't just learn it.</text>
+  <text x="104" y="354" fill="url(#accent-text)" font-family="Inter, system-ui, sans-serif" font-size="68" font-weight="500" letter-spacing="-0.04em">Understand it.</text>
+  <text x="104" y="424" fill="#A9A5B8" font-family="Inter, system-ui, sans-serif" font-size="24">Diagnose misconceptions, rebuild reasoning, and verify transfer independently.</text>
+  <g transform="translate(104, 480)" font-family="JetBrains Mono, monospace" font-size="13" fill="#A78BFA">
+    <rect x="0" y="0" width="130" height="36" rx="18" fill="#8B5CF6" fill-opacity="0.14" stroke="#8B5CF6" stroke-opacity="0.4"/>
+    <text x="20" y="23">01 DIAGNOSE</text>
+    <rect x="146" y="0" width="130" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="168" y="23" fill="#D4D2E0">02 IDENTIFY</text>
+    <rect x="292" y="0" width="126" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="314" y="23" fill="#D4D2E0">03 REBUILD</text>
+    <rect x="434" y="0" width="144" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.12"/>
+    <text x="454" y="23" fill="#D4D2E0">04 CHALLENGE</text>
+    <rect x="594" y="0" width="120" height="36" rx="18" fill="#22D3EE" fill-opacity="0.12" stroke="#22D3EE" stroke-opacity="0.38"/>
+    <text x="615" y="23" fill="#67E8F9">05 VERIFY</text>
+    <rect x="730" y="0" width="118" height="36" rx="18" fill="#10B981" fill-opacity="0.12" stroke="#10B981" stroke-opacity="0.38"/>
+    <text x="752" y="23" fill="#6EE7B7">06 TRACK</text>
+  </g>
+</svg>
