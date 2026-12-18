@@ -44,6 +44,12 @@ async function resolveCurrentUser(): Promise<AuthQueryResult> {
 
   const { data: userData, error: userErr } = await supabase.auth.getUser();
   if (userErr || !userData.user) {
+    // Clear stale localStorage sessions for deleted or invalidated users so route guards do not reuse them.
+    const status = typeof userErr?.status === "number" ? userErr.status : 0;
+    const msg = userErr?.message ?? "";
+    if (status === 401 || status === 403 || /user.*not.*found|session.*not.*found|invalid jwt/i.test(msg)) {
+      await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+    }
     return { user: null, error: null };
   }
 

@@ -150,7 +150,7 @@ function DashboardPage() {
           </div>
           <Link
             to="/learn"
-            search={{ upload: "1" }}
+            search={{ upload: "notes" }}
             className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-4 text-[12.5px] font-medium transition-colors hover:border-primary/40 hover:bg-secondary"
           >
             Upload notes <ArrowRight className="h-3.5 w-3.5" />

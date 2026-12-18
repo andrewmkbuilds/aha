@@ -91,7 +91,7 @@ function AuthCallbackPage() {
         }
 
         if (isRecovery) {
-          await navigate({ to: "/reset-password", replace: true });
+          await navigate({ to: "/reset-password", search: { recovery: "ok" }, replace: true });
           return;
         }
 

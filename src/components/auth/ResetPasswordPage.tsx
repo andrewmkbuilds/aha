@@ -27,20 +27,44 @@ export function ResetPasswordPage() {
     }
     const supabase = getSupabase();
 
+    let sawRecoveryEvent = false;
+
     async function verify() {
       try {
         if (typeof supabase.auth.initialize === "function") {
           await supabase.auth.initialize();
         }
         const search = new URLSearchParams(window.location.search);
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const code = search.get("code");
+        const tokenHash = search.get("token_hash");
+        const typeParam = search.get("type") || hash.get("type") || "";
+        const hasRecoverySignal = Boolean(
+          code ||
+          (tokenHash && typeParam === "recovery") ||
+          typeParam === "recovery" ||
+          search.get("recovery") === "ok",
+        );
+
         const { data } = await supabase.auth.getSession();
         if (!data.session && code) {
           const { error: exErr } = await supabase.auth.exchangeCodeForSession(code);
           if (exErr && active) setError(exErr.message);
         }
+
         const after = await supabase.auth.getSession();
-        if (active && after.data.session) setReady(true);
+        if (!after.data.session) return;
+
+        const { data: userData, error: userErr } = await supabase.auth.getUser();
+        if (userErr || !userData.user) {
+          // Clear stale localStorage session for deleted or expired accounts.
+          await supabase.auth.signOut({ scope: "local" }).catch(() => {});
+          return;
+        }
+
+        if (active && (hasRecoverySignal || sawRecoveryEvent)) {
+          setReady(true);
+        }
       } finally {
         if (active) setChecking(false);
       }
@@ -50,7 +74,8 @@ export function ResetPasswordPage() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
+      if (event === "PASSWORD_RECOVERY") {
+        sawRecoveryEvent = true;
         setReady(true);
         setChecking(false);
       }

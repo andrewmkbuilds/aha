@@ -210,8 +210,10 @@ export function EligibilityConsentFields({
               Privacy Policy
             </a>
             . We record the policy version (
-            <span className="font-mono text-[10.5px] text-foreground">{POLICY_VERSIONS.terms}</span>) and
-            acceptance time.
+            <span className="whitespace-nowrap font-mono text-[10.5px] text-foreground">
+              {POLICY_VERSIONS.terms}
+            </span>
+            ) and acceptance time.
           </span>
         </label>
       )}

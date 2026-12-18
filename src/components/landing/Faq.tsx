@@ -25,10 +25,12 @@ const ITEMS = [
         Your sessions, misconceptions, explanations, and knowledge map are stored against your account in
         Supabase PostgreSQL with Row Level Security, so other students cannot access them. AI features send
         your study inputs server-side to our configured AI provider (currently Google Gemini) without your
-        email, user ID, or first name in prompt templates. From Settings, you can clear all learning data and
-        uploaded files at any time or permanently delete your entire account (including your login identity).
-        Routine infrastructure logs and provider backups cycle out on each provider&apos;s own schedule — see
-        our{" "}
+        email, user ID, or first name in prompt templates. From Settings, you can use{" "}
+        <strong className="font-medium text-foreground">Delete learning data</strong> to clear all learning
+        records and uploaded files (including interrupted uploads) at any time, or{" "}
+        <strong className="font-medium text-foreground">Delete account</strong> to permanently delete your
+        entire account (including your login identity). Routine infrastructure logs and provider backups cycle
+        out on each provider&apos;s own schedule — see our{" "}
         <Link to="/privacy" className="text-primary underline-offset-4 hover:underline">
           Privacy Policy
         </Link>{" "}

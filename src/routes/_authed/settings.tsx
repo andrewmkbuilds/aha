@@ -17,9 +17,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { GRADES, STYLES, SUBJECTS, formatDate } from "@/lib/aha";
 import { useAuth } from "@/lib/AuthContext";
+import { getSupabase } from "@/lib/supabase";
 import { useTheme } from "@/lib/theme";
 import { btnGhost, btnPrimary } from "@/lib/ui";
-import { ahaApi } from "@/services/ahaApi";
+import { ApiError, ahaApi } from "@/services/ahaApi";
 import { ahaDb } from "@/services/ahaDb";
 import type { ExplanationStyle, UploadedMaterial } from "@/types/database";
 
@@ -116,6 +117,15 @@ function SettingsPage() {
       toast.success("Your AHA account was permanently deleted");
       await logout();
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        const { error: userErr } = await getSupabase().auth.getUser();
+        if (userErr) {
+          queryClient.clear();
+          toast.success("Your AHA account was permanently deleted");
+          await logout();
+          return;
+        }
+      }
       toast.error(e instanceof Error ? e.message : "Your account could not be deleted. Please try again.");
       setDeletingAccount(false);
     }

@@ -13,7 +13,8 @@ import {
 import { GRADES, STYLES, SUBJECTS } from "@/lib/aha";
 import { useAuth } from "@/lib/AuthContext";
 import { POLICY_VERSIONS, evaluateDateOfBirth } from "@/lib/legal";
-import { ahaApi } from "@/services/ahaApi";
+import { getSupabase } from "@/lib/supabase";
+import { ApiError, ahaApi } from "@/services/ahaApi";
 import { ahaDb } from "@/services/ahaDb";
 import type { ExplanationStyle } from "@/types/database";
 
@@ -84,6 +85,7 @@ export default function OnboardingFlow() {
   }
 
   async function removeIneligibleAccount() {
+    if (removingAccount) return;
     setRemovingAccount(true);
     setError("");
     try {
@@ -91,6 +93,14 @@ export default function OnboardingFlow() {
       toast.success("Your account has been removed");
       await logout();
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        const { error: userErr } = await getSupabase().auth.getUser();
+        if (userErr) {
+          toast.success("Your account has been removed");
+          await logout();
+          return;
+        }
+      }
       setError(e instanceof Error ? e.message : "Could not remove this account. Please try again.");
       setRemovingAccount(false);
     }
@@ -237,9 +247,19 @@ export default function OnboardingFlow() {
             </div>
           ) : (
             <>
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                Step {step + 1} of {STEP_TITLES.length}
-              </p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Step {step + 1} of {STEP_TITLES.length}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  disabled={saving}
+                  className="text-[12px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+                >
+                  Sign out
+                </button>
+              </div>
               <h1 className="mt-3 text-[24px] font-medium tracking-[-0.03em]">{STEP_TITLES[step]}</h1>
 
               <AnimatePresence mode="wait">
