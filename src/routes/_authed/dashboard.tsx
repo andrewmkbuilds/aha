@@ -14,6 +14,13 @@ import { btnPrimary } from "@/lib/ui";
 import { ahaApi } from "@/services/ahaApi";
 import { ahaDb } from "@/services/ahaDb";
 
+function localDayKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export const Route = createFileRoute("/_authed/dashboard")({
   component: DashboardPage,
 });
@@ -63,7 +70,7 @@ function DashboardPage() {
       d.setHours(0, 0, 0, 0);
       d.setDate(d.getDate() - i);
       days.push({
-        key: d.toISOString().slice(0, 10),
+        key: localDayKey(d),
         label: d.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
         count: 0,
       });
@@ -71,7 +78,10 @@ function DashboardPage() {
     const map = new Map(days.map((d) => [d.key, d]));
     const source = activityQ.data ?? sessions;
     source.forEach((s) => {
-      const hit = map.get((s.created_at || "").slice(0, 10));
+      if (!s.created_at) return;
+      const when = new Date(s.created_at);
+      if (Number.isNaN(when.getTime())) return;
+      const hit = map.get(localDayKey(when));
       if (hit) hit.count += 1;
     });
     return days;

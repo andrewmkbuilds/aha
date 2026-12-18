@@ -314,7 +314,7 @@ export default function PrivacyPolicyPage() {
             </>,
             <>
               <strong className="font-medium text-foreground">Google Gemini API</strong> directly (default
-              model: <code className="font-mono text-[12px] text-foreground">gemini-2.5-flash</code>).
+              model: <code className="font-mono text-[12px] text-foreground">gemini-4-hydrogen</code>).
             </>,
             <>
               <strong className="font-medium text-foreground">OpenAI API</strong> directly (default model:{" "}

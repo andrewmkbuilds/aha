@@ -16,8 +16,8 @@ export function corsHeaders(req: Request): Record<string, string> {
   }
 
   const allowed = allowedRaw
-    .split(",")
-    .map((s) => s.trim())
+    .split(/[\s,;]+/)
+    .map((s) => s.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
   const matched = allowed.some((rule) => {

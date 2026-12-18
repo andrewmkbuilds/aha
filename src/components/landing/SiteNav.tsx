@@ -35,7 +35,7 @@ export default function SiteNav({ solid = false }: { solid?: boolean } = {}) {
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         isSolid
           ? solidLight
-            ? "border-b border-border bg-background/90 text-foreground backdrop-blur-xl"
+            ? "border-b border-[#E2E4EC] bg-[#F8F9FC]/95 text-[#0A0A10] backdrop-blur-xl"
             : "border-b border-white/10 bg-[#09090F]/85 text-[#F4F4F8] backdrop-blur-xl"
           : "bg-transparent text-[#F4F4F8]"
       }`}
@@ -53,9 +53,7 @@ export default function SiteNav({ solid = false }: { solid?: boolean } = {}) {
               to="/"
               hash={l.hash}
               className={`whitespace-nowrap text-[13.5px] transition-colors ${
-                solidLight
-                  ? "text-muted-foreground hover:text-foreground"
-                  : "text-[#A9A5B8] hover:text-[#F4F4F8]"
+                solidLight ? "text-[#4E4E62] hover:text-[#0A0A10]" : "text-[#A9A5B8] hover:text-[#F4F4F8]"
               }`}
             >
               {l.label}
@@ -79,7 +77,7 @@ export default function SiteNav({ solid = false }: { solid?: boolean } = {}) {
           <Link
             to="/login"
             className={`hidden h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium transition-colors sm:inline-flex ${
-              solidLight ? "text-foreground hover:bg-secondary" : "text-[#D8D6E4] hover:bg-white/10"
+              solidLight ? "text-[#0A0A10] hover:bg-black/5" : "text-[#D8D6E4] hover:bg-white/10"
             }`}
           >
             Sign in
@@ -113,7 +111,7 @@ export default function SiteNav({ solid = false }: { solid?: boolean } = {}) {
       {open && (
         <div
           className={`border-t px-6 py-4 lg:hidden ${
-            solidLight ? "border-border bg-background" : "border-white/10 bg-[#09090F]"
+            solidLight ? "border-[#E2E4EC] bg-[#F8F9FC]" : "border-white/10 bg-[#09090F]"
           }`}
         >
           <div className="flex flex-col">

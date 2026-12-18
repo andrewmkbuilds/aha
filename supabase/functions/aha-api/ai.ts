@@ -28,10 +28,11 @@ function resolveProvider(): ProviderConfig {
     if (!geminiKey) {
       throw new AiServiceError("GEMINI_API_KEY is not configured on the server.", 503);
     }
+    const normalizedModel = customModel.replace(/^(google\/|models\/)/i, "").trim();
     return {
       provider: "gemini",
       apiKey: geminiKey,
-      model: customModel || "gemini-2.5-flash",
+      model: normalizedModel || "gemini-4-hydrogen",
     };
   }
 
@@ -84,6 +85,19 @@ function isPlainTextMime(mimeType: string, fileName: string): boolean {
     lowerName.endsWith(".md") ||
     lowerName.endsWith(".markdown")
   );
+}
+
+function summarizeUpstreamError(bodyText: string): string {
+  try {
+    const parsed = JSON.parse(bodyText) as {
+      error?: { status?: string; code?: string | number; message?: string };
+    };
+    const code = parsed?.error?.status ?? parsed?.error?.code ?? "";
+    const msg = typeof parsed?.error?.message === "string" ? parsed.error.message : "";
+    return `${code ? `${code}: ` : ""}${msg}`.replace(/\s+/g, " ").trim().slice(0, 180) || "no_detail";
+  } catch {
+    return bodyText.replace(/\s+/g, " ").trim().slice(0, 120) || "no_detail";
+  }
 }
 
 function mapHttpError(status: number, bodyText: string): AiServiceError {
@@ -148,6 +162,14 @@ async function callGemini(
     parts.push({ text: prompt });
   }
 
+  const generationConfig: Record<string, unknown> = {
+    responseMimeType: "application/json",
+    responseJsonSchema: schema,
+  };
+  if (/^gemini-(4|3\.5|3\.6|3\.7|3\.8)-/i.test(config.model)) {
+    generationConfig.thinkingConfig = { thinkingLevel: "low" };
+  }
+
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`;
   const response = await fetch(endpoint, {
     method: "POST",
@@ -157,22 +179,24 @@ async function callGemini(
     },
     body: JSON.stringify({
       contents: [{ role: "user", parts }],
-      generationConfig: {
-        temperature: 0.3,
-        responseMimeType: "application/json",
-        responseJsonSchema: schema,
-      },
+      generationConfig,
     }),
   });
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
+    console.error(
+      `[aha-api] AI request failed: provider=${config.provider} model=${config.model} status=${response.status} detail=${summarizeUpstreamError(errText)}`,
+    );
     throw mapHttpError(response.status, errText);
   }
 
   const data = await response.json();
   const text =
-    data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
+    data?.candidates?.[0]?.content?.parts
+      ?.filter((p: { thought?: boolean; text?: string }) => !p.thought && typeof p.text === "string")
+      .map((p: { text?: string }) => p.text ?? "")
+      .join("") ?? "";
 
   if (!text) {
     throw new AiServiceError("The AI returned an empty response. Please try again.", 502);
@@ -245,6 +269,9 @@ async function callOpenAiCompatible(
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
+    console.error(
+      `[aha-api] AI request failed: provider=${config.provider} model=${config.model} status=${response.status} detail=${summarizeUpstreamError(errText)}`,
+    );
     throw mapHttpError(response.status, errText);
   }
 

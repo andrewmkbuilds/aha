@@ -6,6 +6,7 @@ import {
   LineChart,
   PolarAngleAxis,
   PolarGrid,
+  PolarRadiusAxis,
   Radar,
   RadarChart,
   ResponsiveContainer,
@@ -68,20 +69,25 @@ export default function GenomePanel({
           </p>
         </div>
       ) : (
-        <div className="mt-5 grid gap-5 lg:grid-cols-[300px_1fr] lg:items-start">
+        <div className="mt-5 grid gap-5 lg:grid-cols-[340px_1fr] lg:items-start">
           <div className="rounded-xl border border-border bg-background/40 p-2">
-            <div className="h-[260px] w-full">
+            <div className="h-[270px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={radarData} outerRadius="72%">
+                <RadarChart
+                  data={radarData}
+                  outerRadius="56%"
+                  margin={{ top: 12, right: 34, bottom: 12, left: 34 }}
+                >
                   <PolarGrid stroke="rgba(139,92,246,0.22)" />
                   <PolarAngleAxis dataKey="axis" tick={{ fontSize: 10, fill: "#8B8B9E" }} />
+                  <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
                   <Radar
                     dataKey="value"
                     stroke="#8B5CF6"
                     strokeWidth={2}
                     fill="#8B5CF6"
                     fillOpacity={0.22}
-                    isAnimationActive
+                    isAnimationActive={false}
                   />
                   <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number) => [`${v}%`, "Score"]} />
                 </RadarChart>

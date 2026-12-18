@@ -100,8 +100,8 @@ export default function LearnWorkspace({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-start 2xl:justify-between">
+        <div className="min-w-0">
           <Link
             to="/learn"
             search={{}}
@@ -117,7 +117,7 @@ export default function LearnWorkspace({
             <span>· {styleLabel(session.explanation_style)} explanations</span>
           </div>
         </div>
-        <div className="min-w-0 max-w-full rounded-xl border border-border bg-card px-3 py-2">
+        <div className="min-w-0 max-w-full self-start rounded-xl border border-border bg-card px-3 py-2">
           <PhaseStepper step={step} />
         </div>
       </div>

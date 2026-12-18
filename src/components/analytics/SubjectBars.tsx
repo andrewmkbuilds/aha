@@ -41,7 +41,13 @@ export default function SubjectBars({ concepts }: { concepts: Concept[] }) {
               cursor={{ fill: "rgba(139,92,246,0.08)" }}
               formatter={(v: number) => [`${v}%`, "Average mastery"]}
             />
-            <Bar dataKey="mastery" radius={[6, 6, 6, 6]} barSize={14}>
+            <Bar
+              dataKey="mastery"
+              radius={[6, 6, 6, 6]}
+              barSize={14}
+              isAnimationActive={false}
+              background={{ fill: "rgba(139,92,246,0.08)", radius: 6 }}
+            >
               {data.map((d) => (
                 <Cell
                   key={d.subject}
