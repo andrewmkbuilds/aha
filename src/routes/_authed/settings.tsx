@@ -166,8 +166,8 @@ function SettingsPage() {
                   }
                   className={`rounded-full border px-2.5 py-1 text-[11.5px] transition-colors ${
                     on
-                      ? "border-primary bg-primary/10 font-medium"
-                      : "border-border text-muted-foreground hover:border-primary/40"
+                      ? "border-primary bg-primary/10 font-medium text-foreground"
+                      : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
                   }`}
                 >
                   {s}
@@ -185,8 +185,8 @@ function SettingsPage() {
                 key={s.key}
                 type="button"
                 onClick={() => setStyle(s.key)}
-                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors ${
-                  style === s.key ? "border-primary bg-primary/8" : "border-border hover:border-primary/40"
+                className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-foreground transition-colors ${
+                  style === s.key ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
                 }`}
               >
                 <span className="text-[12px]">{s.label}</span>

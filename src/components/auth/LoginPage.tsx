@@ -100,19 +100,21 @@ export function LoginPage({ initialError }: { initialError?: string }) {
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to pick up your learning where you left off.">
       <GoogleAuthSection returnTo={returnTo} onError={setError} />
-      <AuthError>
-        {error}
-        {needsConfirmation && (
-          <button
-            type="button"
-            disabled={resending}
-            onClick={() => void resendConfirmation()}
-            className="mt-2 block text-xs font-medium underline underline-offset-4 hover:opacity-80 disabled:opacity-50"
-          >
-            {resending ? "Sending confirmation link…" : "Resend confirmation email"}
-          </button>
-        )}
-      </AuthError>
+      {error && (
+        <AuthError>
+          {error}
+          {needsConfirmation && (
+            <button
+              type="button"
+              disabled={resending}
+              onClick={() => void resendConfirmation()}
+              className="mt-2 block text-xs font-medium underline underline-offset-4 hover:opacity-80 disabled:opacity-50"
+            >
+              {resending ? "Sending confirmation link…" : "Resend confirmation email"}
+            </button>
+          )}
+        </AuthError>
+      )}
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="login-email">Email</Label>

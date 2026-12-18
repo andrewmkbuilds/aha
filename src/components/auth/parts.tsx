@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Children, useState, type ReactNode } from "react";
 import { GoogleIcon } from "@/components/auth/GoogleIcon";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { useAuthProviders } from "@/lib/AuthContext";
@@ -29,7 +29,11 @@ export function readUrlAuthError(): string {
 }
 
 export function AuthError({ children }: { children?: ReactNode }) {
-  if (!children) return null;
+  const hasContent = Children.toArray(children).some((child) => {
+    if (typeof child === "string") return child.trim().length > 0;
+    return Boolean(child);
+  });
+  if (!hasContent) return null;
   return (
     <div
       role="alert"

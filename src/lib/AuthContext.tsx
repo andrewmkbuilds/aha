@@ -144,14 +144,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           : null),
       refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
       logout: async () => {
+        await queryClient.cancelQueries();
         queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
-        queryClient.clear();
         if (isSupabaseConfigured) {
           await getSupabase()
-            .auth.signOut()
+            .auth.signOut({ scope: "local" })
             .catch(() => {});
         }
-        window.location.assign("/");
+        window.location.replace("/");
       },
     }),
     [data, error, isPending, queryClient],

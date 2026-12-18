@@ -94,7 +94,7 @@ function ProfileBlock() {
           {initials(name)}
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[13px] font-medium">{name}</span>
+          <span className="block truncate text-[13px] font-medium text-foreground">{name}</span>
           <span className="block truncate text-[11px] text-muted-foreground">
             {user?.grade_level || "High school"}
           </span>
@@ -140,10 +140,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col justify-between overflow-y-auto border-r border-border bg-card px-3 py-5 lg:flex">
+    <div className="min-h-screen bg-background text-foreground">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col justify-between overflow-y-auto border-r border-border bg-card px-3 py-5 text-card-foreground lg:flex">
         <div>
-          <Link to="/dashboard" className="mb-6 flex items-center gap-2.5 px-2">
+          <Link to="/dashboard" className="mb-6 flex items-center gap-2.5 px-2 text-foreground">
             <BrandMark size="md" />
             <span className="text-[15px] font-semibold tracking-[-0.02em]">AHA</span>
           </Link>
@@ -153,7 +153,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-xl lg:hidden">
-        <Link to="/dashboard" className="flex items-center gap-2">
+        <Link to="/dashboard" className="flex items-center gap-2 text-foreground">
           <BrandMark size="sm" />
           <span className="text-[15px] font-semibold">AHA</span>
         </Link>
