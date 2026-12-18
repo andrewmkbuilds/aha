@@ -76,9 +76,11 @@ export function SubmitButton({ busy, busyLabel, children, disabled, ...props }: 
 export function GoogleAuthSection({
   returnTo,
   onError,
+  beforeRedirect,
 }: {
   returnTo: string;
   onError: (msg: string) => void;
+  beforeRedirect?: () => boolean;
 }) {
   const { google } = useAuthProviders();
   const [busy, setBusy] = useState(false);
@@ -88,6 +90,9 @@ export function GoogleAuthSection({
   async function signInWithGoogle() {
     if (!isSupabaseConfigured) {
       onError("Authentication backend is not configured in this environment.");
+      return;
+    }
+    if (beforeRedirect && !beforeRedirect()) {
       return;
     }
     setBusy(true);

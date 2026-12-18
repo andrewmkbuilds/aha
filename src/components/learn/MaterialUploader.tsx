@@ -35,20 +35,31 @@ export default function MaterialUploader({
 
     setError("");
     setStage("uploading");
+    let uploadedPath = "";
+    let processed = false;
     try {
-      const storagePath = await ahaDb.uploadPrivateMaterial(user.id, file);
+      uploadedPath = await ahaDb.uploadPrivateMaterial(user.id, file);
       setStage("extracting");
       const res = await ahaApi.processMaterial({
-        storage_path: storagePath,
+        storage_path: uploadedPath,
         file_name: file.name,
         file_type: file.type || "",
         subject: subject || "",
       });
+      processed = true;
       onSelect(res.material.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "That file could not be processed.");
     } finally {
-      await materialsQ.refetch();
+      const refetched = await materialsQ.refetch();
+      // If extraction failed before a database record was created, clean up the unindexed file immediately.
+      if (
+        uploadedPath &&
+        !processed &&
+        !(refetched.data ?? []).some((m) => m.storage_path === uploadedPath)
+      ) {
+        await ahaDb.removeStoragePath(uploadedPath).catch(() => {});
+      }
       setStage("");
       if (inputRef.current) inputRef.current.value = "";
     }

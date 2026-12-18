@@ -84,7 +84,10 @@ export default function TermsOfServicePage() {
           <Link to="/privacy" className="text-primary underline-offset-4 hover:underline">
             Privacy Policy
           </Link>
-          . If you do not agree to these Terms, please do not access or use the Service.
+          . When creating an account (or completing initial onboarding after a new Google sign-in), you must
+          actively confirm acceptance of these Terms and our Privacy Policy; we record the version identifiers
+          and timestamp of your acceptance. If you do not agree to these Terms, please do not access or use
+          the Service.
         </p>
       </LegalSection>
 
@@ -99,9 +102,12 @@ export default function TermsOfServicePage() {
         <p>
           If you are under the age of legal majority where you live (typically 18), you represent that your
           parent or legal guardian has reviewed these Terms and permitted you to create an account and use
-          AHA, and agrees to supervise your use where legally required. Because AHA does not currently include
-          an automated date-of-birth check during sign-up, users and guardians are responsible for ensuring
-          eligibility.
+          AHA, and agrees to supervise your use where legally required. During registration (and initial
+          onboarding for new Google sign-ins), AHA checks your date of birth in your browser (without storing
+          your exact date of birth), blocks accounts under 13, and requires users aged 13–17 to self-attest
+          that a parent or legal guardian has given permission (with an optional guardian email field).
+          Self-attestation does not replace independent age verification or verifiable parental consent; users
+          and guardians remain responsible for confirming eligibility under local law.
         </p>
 
         <LegalSubheading>Registration &amp; account security</LegalSubheading>
@@ -323,15 +329,32 @@ export default function TermsOfServicePage() {
       <LegalSection id="termination" number="11" title="Termination & account closure">
         <LegalSubheading>Closure by you</LegalSubheading>
         <p>
-          You may stop using AHA at any time. To permanently remove your learning records, uploaded study
-          files, and profile details, go to{" "}
+          You may stop using AHA at any time. Inside{" "}
           <Link to="/settings" className="text-primary underline-offset-4 hover:underline">
             Settings
           </Link>{" "}
-          → <strong className="font-medium text-foreground">Danger zone → Delete my data</strong>. Because
-          that action currently retains your underlying authentication login record (your sign-in email
-          address), please also email <Placeholder value={LEGAL_META.supportEmail} /> or{" "}
-          <Placeholder value={LEGAL_META.privacyEmail} /> to request permanent deletion of your account.
+          → <strong className="font-medium text-foreground">Danger zone</strong>, you have two controls:
+        </p>
+        <LegalList
+          items={[
+            <>
+              <strong className="font-medium text-foreground">Delete learning data:</strong> Permanently
+              removes your learning records, profile learning fields, and all uploaded files (including
+              interrupted uploads), while keeping your login account and recorded policy consent history
+              active.
+            </>,
+            <>
+              <strong className="font-medium text-foreground">Delete account:</strong> After typing{" "}
+              <code className="font-mono text-[12px] text-foreground">DELETE</code> to confirm, permanently
+              deletes all learning data, uploaded files, your profile, your policy consent records, and your
+              underlying Supabase Auth login identity (email/password and any linked Google sign-in).
+            </>,
+          ]}
+        />
+        <p>
+          If you are unable to sign in to close your account, email{" "}
+          <Placeholder value={LEGAL_META.supportEmail} /> or <Placeholder value={LEGAL_META.privacyEmail} />{" "}
+          for assistance.
         </p>
 
         <LegalSubheading>Suspension or termination by us</LegalSubheading>
@@ -354,10 +377,11 @@ export default function TermsOfServicePage() {
       <LegalSection id="changes-to-terms" number="12" title="Changes to these terms">
         <p>
           We may revise these Terms periodically to reflect changes to AHA, our business, or applicable law.
-          When we make changes, we will update the &ldquo;Last updated&rdquo; date at the top of this page.
-          For material changes, we will provide reasonable advance notice (for example, through an in-app
-          notice or by email). Your continued use of AHA after updated Terms take effect indicates your
-          acceptance of the changes; if you do not agree, stop using the Service and request account closure.
+          When we make changes, we will update the &ldquo;Last updated&rdquo; date and version identifier at
+          the top of this page. For material changes, we will provide reasonable advance notice (for example,
+          through an in-app notice or by email). Your continued use of AHA after updated Terms take effect
+          indicates your acceptance of the changes; if you do not agree, stop using the Service and delete
+          your account in Settings.
         </p>
       </LegalSection>
 

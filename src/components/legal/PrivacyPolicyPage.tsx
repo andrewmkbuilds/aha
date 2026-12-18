@@ -44,8 +44,9 @@ const SUMMARY_CARDS = [
   },
   {
     label: "Deletion controls",
-    value: "Learning data in-app",
-    detail: "Wipe learning records and uploads in Settings. Full login account deletion is via request.",
+    value: "Full deletion in-app",
+    detail:
+      "Delete learning data and interrupted uploads, or permanently delete your login account in Settings.",
   },
 ] as const;
 
@@ -115,6 +116,38 @@ export default function PrivacyPolicyPage() {
             <>
               <strong className="font-medium text-foreground">Authentication metadata:</strong> A unique user
               identifier (UUID), email confirmation status, linked sign-in providers, and sign-in timestamps.
+            </>,
+          ]}
+        />
+
+        <LegalSubheading>Age eligibility &amp; policy consent records</LegalSubheading>
+        <p>
+          During registration (or before onboarding if you first sign in with Google from the login page), AHA
+          asks for your date of birth to confirm you are at least 13 years old. Your exact date of birth is
+          evaluated solely in your browser and is{" "}
+          <strong className="font-medium text-foreground">never stored</strong> in AHA&apos;s database.
+          Instead, we store the following in your profile and in an append-only{" "}
+          <code className="font-mono text-[12px] text-foreground">policy_consents</code> audit table:
+        </p>
+        <LegalList
+          items={[
+            <>
+              <strong className="font-medium text-foreground">Age bracket:</strong> Either{" "}
+              <code className="font-mono text-[12px] text-foreground">13_to_17</code> or{" "}
+              <code className="font-mono text-[12px] text-foreground">18_plus</code>.
+            </>,
+            <>
+              <strong className="font-medium text-foreground">
+                Parent or guardian permission (ages 13–17 only):
+              </strong>{" "}
+              Whether you checked the self-attestation box confirming parent or guardian permission, the
+              timestamp of that attestation, and an optional parent/guardian email address if you choose to
+              provide one.
+            </>,
+            <>
+              <strong className="font-medium text-foreground">Policy acceptance:</strong> The exact Terms of
+              Service and Privacy Policy version identifiers accepted, the acceptance timestamp (recorded by
+              the server when submitted while signed in), and the registration/onboarding flow source.
             </>,
           ]}
         />
@@ -302,23 +335,38 @@ export default function PrivacyPolicyPage() {
         <LegalSubheading>Active AI provider architecture</LegalSubheading>
         <p>
           The <code className="font-mono text-[12.5px] text-foreground">aha-api</code> Edge Function supports
-          three server-configured providers. Only the active configured provider receives your request (if no
-          explicit provider is set, the server selects Gemini first, then Vercel AI Gateway, then OpenAI):
+          three server-configured providers. Only the active configured provider receives your request. As of{" "}
+          <strong className="font-medium text-foreground">{LEGAL_META.lastUpdated}</strong>, AHA&apos;s active
+          production deployment routes AI requests directly to the{" "}
+          <strong className="font-medium text-foreground">Google Gemini API</strong> (model:{" "}
+          <code className="font-mono text-[12px] text-foreground">gemini-4-hydrogen</code>). When{" "}
+          <code className="font-mono text-[12px] text-foreground">AI_PROVIDER</code> is unset, the server
+          selects providers in this precedence order:
         </p>
         <LegalList
           items={[
             <>
-              <strong className="font-medium text-foreground">Vercel AI Gateway</strong> (default model:{" "}
+              <strong className="font-medium text-foreground">
+                1. Google Gemini API directly (currently active):
+              </strong>{" "}
+              Default model: <code className="font-mono text-[12px] text-foreground">gemini-4-hydrogen</code>{" "}
+              via{" "}
+              <code className="font-mono text-[12px] text-foreground">generativelanguage.googleapis.com</code>
+              .
+            </>,
+            <>
+              <strong className="font-medium text-foreground">
+                2. Vercel AI Gateway (fallback only when Gemini is unset):
+              </strong>{" "}
+              Default model:{" "}
               <code className="font-mono text-[12px] text-foreground">google/gemini-2.5-flash</code>, routed
-              by Vercel to Google as the underlying model provider).
+              by Vercel to Google as the underlying model provider.
             </>,
             <>
-              <strong className="font-medium text-foreground">Google Gemini API</strong> directly (default
-              model: <code className="font-mono text-[12px] text-foreground">gemini-4-hydrogen</code>).
-            </>,
-            <>
-              <strong className="font-medium text-foreground">OpenAI API</strong> directly (default model:{" "}
-              <code className="font-mono text-[12px] text-foreground">gpt-4o-mini</code>).
+              <strong className="font-medium text-foreground">
+                3. OpenAI API directly (fallback only if configured):
+              </strong>{" "}
+              Default model: <code className="font-mono text-[12px] text-foreground">gpt-4o-mini</code>.
             </>,
           ]}
         />
@@ -330,12 +378,14 @@ export default function PrivacyPolicyPage() {
             </strong>{" "}
             Whether an AI provider trains on or temporarily retains prompts depends on the active provider,
             API billing tier, and contractual terms configured on AHA&apos;s server at the time of your
-            request. For instance, while Vercel AI Gateway&apos;s catalog lists{" "}
-            <code className="font-mono text-[12px] text-foreground">google/gemini-2.5-flash</code> as
-            supporting zero-data-retention and no-training handling, and paid API tiers generally exclude
-            model training, some unpaid/free developer tiers (including Google Gemini API&apos;s free tier)
-            permit the provider to use submitted prompts and outputs to improve its products under its own
-            terms. Providers may also retain limited data temporarily for abuse and safety monitoring.
+            request. During pre-launch QA, the active Google Gemini API key has operated under free-tier
+            developer rate limits. Under Google&apos;s Gemini API Additional Terms of Service,{" "}
+            <strong className="font-medium text-foreground">unpaid/free-tier</strong> usage may permit Google
+            to use submitted prompts and outputs (including human review) to improve its products, whereas
+            paid API tiers carry different terms that exclude model training by default. Providers may also
+            retain limited data temporarily for abuse and safety monitoring. Before onboarding general student
+            audiences publicly, the operator should verify and enable an appropriate paid/zero-training API
+            tier and confirm whether a Data Processing Addendum is required.
           </p>
           <p>
             <strong className="font-medium text-foreground">AI outputs may be inaccurate:</strong>{" "}
@@ -360,9 +410,11 @@ export default function PrivacyPolicyPage() {
           items={[
             <>
               <strong className="font-medium text-foreground">Row Level Security (RLS):</strong> Enabled on
-              all 11 application database tables. Policies restrict reads and writes to the authenticated
+              all 12 application database tables. Policies restrict reads and writes to the authenticated
               owner matching <code className="font-mono text-[12px] text-foreground">auth.uid()</code>,
-              preventing one student from accessing another student&apos;s records.
+              preventing one student from accessing another student&apos;s records. The{" "}
+              <code className="font-mono text-[12px] text-foreground">policy_consents</code> table is
+              append-only for authenticated users (updates are not granted).
             </>,
             <>
               <strong className="font-medium text-foreground">Private file storage:</strong> Uploaded study
@@ -378,11 +430,13 @@ export default function PrivacyPolicyPage() {
               database access revoked from anonymous and authenticated browser roles.
             </>,
             <>
-              <strong className="font-medium text-foreground">Authenticated server API:</strong> Every{" "}
-              <code className="font-mono text-[12px] text-foreground">POST</code> request to{" "}
+              <strong className="font-medium text-foreground">Authenticated server API &amp; CORS:</strong>{" "}
+              Every <code className="font-mono text-[12px] text-foreground">POST</code> request to{" "}
               <code className="font-mono text-[12px] text-foreground">aha-api</code> verifies a Supabase
               Bearer JWT via <code className="font-mono text-[12px] text-foreground">auth.getUser()</code>{" "}
-              before reading or modifying data. Browser sign-in uses the OAuth 2.0 PKCE flow.
+              before reading or modifying data, and browser cross-origin responses are restricted to our
+              configured <code className="font-mono text-[12px] text-foreground">ALLOWED_ORIGINS</code>{" "}
+              allowlist. Browser sign-in uses the OAuth 2.0 PKCE flow.
             </>,
             <>
               <strong className="font-medium text-foreground">Transport &amp; browser protections:</strong>{" "}
@@ -428,14 +482,14 @@ export default function PrivacyPolicyPage() {
               "Standard HTTP request metadata (IP address, user-agent, requested URL, timestamps)",
             ],
             [
-              "Vercel AI Gateway (when active)",
-              "Server-side AI request routing (default target: google/gemini-2.5-flash)",
-              "Prompt payloads described in Section 04 (no email, UUID, or first name in templates), forwarded to the selected model provider",
+              "Google (Gemini API / OAuth)",
+              "Active direct AI model provider (gemini-4-hydrogen) and optional Google OAuth sign-in",
+              "AI prompt payloads (described in Section 04); email and basic profile when signing in with Google",
             ],
             [
-              "Google (Gemini API / OAuth)",
-              "Underlying or direct AI model provider (Gemini) and optional Google OAuth sign-in",
-              "AI prompt payloads (when Gemini is used); email and basic profile when signing in with Google",
+              "Vercel AI Gateway (fallback, inactive when Gemini key is set)",
+              "Optional server-side AI request router (default target: google/gemini-2.5-flash)",
+              "AI prompt payloads only when explicitly enabled or when no direct Gemini key is configured",
             ],
             [
               "OpenAI (only if configured)",
@@ -476,8 +530,8 @@ export default function PrivacyPolicyPage() {
                 Access &amp; review (in-app &amp; by request):
               </strong>{" "}
               You can view your profile, sessions, Knowledge Map, misconceptions, Explain It Back attempts,
-              analytics, and uploaded files inside AHA. Automated one-click data export (such as JSON
-              download) is not currently built into AHA — email{" "}
+              analytics, uploaded files, and recorded policy consent summary (in Settings) inside AHA.
+              Automated one-click data export (such as JSON download) is not currently built into AHA — email{" "}
               <Placeholder value={LEGAL_META.privacyEmail} /> to request a portable copy of your data.
             </>,
             <>
@@ -486,8 +540,8 @@ export default function PrivacyPolicyPage() {
               <Link to="/settings" className="text-primary underline-offset-4 hover:underline">
                 Settings
               </Link>
-              . Changing your sign-in email address is not currently available in-app; contact{" "}
-              <Placeholder value={LEGAL_META.supportEmail} /> for assistance.
+              . Changing your sign-in email address, age bracket, or optional guardian email is not currently
+              available in-app; contact <Placeholder value={LEGAL_META.supportEmail} /> for assistance.
             </>,
             <>
               <strong className="font-medium text-foreground">
@@ -499,20 +553,32 @@ export default function PrivacyPolicyPage() {
             </>,
             <>
               <strong className="font-medium text-foreground">Delete all learning data (in-app):</strong> Use{" "}
-              <strong className="font-medium text-foreground">Settings → Danger zone → Delete my data</strong>
+              <strong className="font-medium text-foreground">
+                Settings → Danger zone → Delete learning data
+              </strong>
               . This permanently removes your learning sessions, questions (and linked server-only answer
               keys), misconceptions, Misconception DNA patterns, concepts, progress records, Explain It Back
-              attempts, Learning Genome snapshots, and indexed uploaded materials (including their private
-              Storage files), clears your profile fields, resets onboarding, and signs you out.
+              attempts, Learning Genome snapshots, uploaded material metadata, and{" "}
+              <strong className="font-medium text-foreground">all files</strong> stored under your private{" "}
+              <code className="font-mono text-[12px] text-foreground">&lt;user_id&gt;/*</code> folder
+              (including any orphaned files from interrupted uploads or nested paths). It resets your learning
+              profile fields and signs you out, while keeping your login account and recorded policy consent
+              history intact.
             </>,
             <>
-              <strong className="font-medium text-foreground">Delete your login account (by request):</strong>{" "}
-              Using &ldquo;Delete my data&rdquo; does{" "}
-              <strong className="font-medium text-foreground">not</strong> currently delete your underlying
-              Supabase Auth login record — your sign-in email address, hashed password, and linked Google
-              OAuth identity remain until the account itself is deleted. To request permanent deletion of your
-              account (or removal of any upload interrupted before indexing), email{" "}
-              <Placeholder value={LEGAL_META.privacyEmail} />.
+              <strong className="font-medium text-foreground">
+                Delete your account permanently (in-app):
+              </strong>{" "}
+              Use{" "}
+              <strong className="font-medium text-foreground">Settings → Danger zone → Delete account</strong>{" "}
+              and type <code className="font-mono text-[12px] text-foreground">DELETE</code> to confirm. This
+              permanently deletes everything listed above (including all private Storage files and orphaned
+              uploads), your <code className="font-mono text-[12px] text-foreground">profiles</code> row, your{" "}
+              <code className="font-mono text-[12px] text-foreground">policy_consents</code> records, and your
+              underlying Supabase Auth login identity (email address, hashed password, and any linked Google
+              OAuth identity). Users who sign in with Google and report being under 13 on the onboarding gate
+              can also delete their account immediately from that screen. If you cannot sign in to delete your
+              account, email <Placeholder value={LEGAL_META.privacyEmail} />.
             </>,
           ]}
         />
@@ -528,8 +594,10 @@ export default function PrivacyPolicyPage() {
           AHA does <strong className="font-medium text-foreground">not</strong> currently run an automated
           retention or expiry schedule that deletes inactive accounts or older learning records. We retain
           your account, learning history, and uploaded files for as long as your account remains active, or
-          until you delete individual materials, trigger &ldquo;Delete my data&rdquo; in Settings, or request
-          full account deletion.
+          until you delete individual materials, trigger &ldquo;Delete learning data,&rdquo; or permanently
+          delete your account in Settings (or by request). Note that &ldquo;Delete learning data&rdquo;
+          retains your login account and policy consent audit records while your account remains open;
+          &ldquo;Delete account&rdquo; removes them as well.
         </p>
         <p>
           Infrastructure and security logs maintained by Supabase, Cloudflare, and Vercel are retained
@@ -580,6 +648,13 @@ export default function PrivacyPolicyPage() {
               "Strictly necessary (tab-scoped). Stores up to 2 recent timestamps (30-second window) to prevent infinite reloads after an app update.",
             ],
             [
+              <code key="consent" className="font-mono text-[12px]">
+                aha:pending-consent
+              </code>,
+              "sessionStorage",
+              "Strictly necessary (tab-scoped). Temporarily holds your selected age bracket, optional guardian email, guardian permission flag, and accepted policy versions during a Google sign-up redirect from /register (expires after 1 hour); cleared immediately once saved on the server.",
+            ],
+            [
               "Third-party auth / security cookies",
               "Browser cookies",
               "Essential cookies may be set by Cloudflare (security/bot protection), Supabase Auth (OAuth state handshakes), or Google (only if you choose Google sign-in).",
@@ -603,6 +678,14 @@ export default function PrivacyPolicyPage() {
           digital consent, you may use AHA only with the knowledge and permission of a parent or legal
           guardian.
         </p>
+        <p>
+          During registration (and on the onboarding gate if you first sign in with Google from the login
+          page), AHA runs a date-of-birth eligibility check in your browser without storing your exact date of
+          birth. Users reporting an age under 13 are blocked from creating an account (and any newly created
+          Google sign-in session can immediately delete that account from the gate). Users aged{" "}
+          <strong className="font-medium text-foreground">13–17</strong> must check a self-attestation box
+          confirming parent or legal guardian permission and may optionally provide a guardian email address.
+        </p>
         <LegalCallout title="Current compliance status & limitations (transparency notice)" tone="warning">
           <p>
             AHA is an early-stage product and does{" "}
@@ -613,8 +696,12 @@ export default function PrivacyPolicyPage() {
             <strong className="font-medium text-foreground">
               UAE PDPL (Federal Decree-Law No. 45 of 2021)
             </strong>
-            . Specifically, AHA does not currently implement an automated date-of-birth check, technical age
-            gate, or verifiable parental consent workflow during registration or onboarding.
+            . While AHA now includes a client-side minimum-age check and a guardian-permission checkbox for
+            ages 13–17, <strong className="font-medium text-foreground">self-attestation is not</strong>{" "}
+            verifiable parental consent (VPC) or independent age verification. AHA does not automatically send
+            verification emails to an optional guardian email address or verify that the person checking the
+            box is a parent or guardian. Some regions (such as certain EU member states) also set a digital
+            consent age higher than 13 (up to 16).
           </p>
           <p>
             Parents or legal guardians who believe a child under the applicable minimum age has created an
@@ -644,10 +731,10 @@ export default function PrivacyPolicyPage() {
       <LegalSection id="policy-changes" number="12" title="Changes to this policy">
         <p>
           We may update this Privacy Policy from time to time as AHA evolves, as we add features, or as legal
-          requirements change. When we do, we will revise the &ldquo;Last updated&rdquo; date at the top of
-          this page. For material changes, we will take reasonable steps to notify you — such as displaying a
-          notice inside AHA or emailing your registered address. If you do not agree with an updated policy,
-          please stop using AHA and request account deletion.
+          requirements change. When we do, we will revise the &ldquo;Last updated&rdquo; date and version
+          identifier at the top of this page. For material changes, we will take reasonable steps to notify
+          you — such as displaying a notice inside AHA or emailing your registered address. If you do not
+          agree with an updated policy, please stop using AHA and delete your account in Settings.
         </p>
       </LegalSection>
 

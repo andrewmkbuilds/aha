@@ -9,17 +9,11 @@ import MapPreview from "@/components/dashboard/MapPreview";
 import OverviewStats, { type ActivityDay } from "@/components/dashboard/OverviewStats";
 import QuickActions from "@/components/dashboard/QuickActions";
 import Recommendations from "@/components/dashboard/Recommendations";
+import { localDayKey } from "@/lib/aha";
 import { useAuth } from "@/lib/AuthContext";
 import { btnPrimary } from "@/lib/ui";
 import { ahaApi } from "@/services/ahaApi";
 import { ahaDb } from "@/services/ahaDb";
-
-function localDayKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 export const Route = createFileRoute("/_authed/dashboard")({
   component: DashboardPage,

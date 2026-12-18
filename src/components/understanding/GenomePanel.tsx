@@ -56,7 +56,10 @@ export default function GenomePanel({
           </p>
         </div>
         <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-          {genome?.evidence?.answers || 0} graded answers · {genome?.evidence?.explanations || 0} explanations
+          {genome?.evidence?.answers || 0} graded{" "}
+          {(genome?.evidence?.answers || 0) === 1 ? "answer" : "answers"} ·{" "}
+          {genome?.evidence?.explanations || 0}{" "}
+          {(genome?.evidence?.explanations || 0) === 1 ? "explanation" : "explanations"}
         </span>
       </div>
 
@@ -185,7 +188,7 @@ export default function GenomePanel({
             ) : (
               <div className="mt-2 h-[130px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={history} margin={{ top: 6, right: 6, left: -28, bottom: 0 }}>
+                  <LineChart data={history} margin={{ top: 6, right: 6, left: -8, bottom: 0 }}>
                     <CartesianGrid stroke="rgba(139,92,246,0.12)" vertical={false} />
                     <XAxis
                       dataKey="label"
@@ -199,7 +202,7 @@ export default function GenomePanel({
                       tick={{ fontSize: 9, fill: "#8B8B9E" }}
                       axisLine={false}
                       tickLine={false}
-                      width={40}
+                      width={36}
                     />
                     <Tooltip
                       contentStyle={chartTooltipStyle}

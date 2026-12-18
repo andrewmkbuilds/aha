@@ -33,6 +33,8 @@ export default function TutorChat({
           : []),
       ]);
     } catch (e) {
+      setMessages((prev) => prev.slice(0, -1));
+      setInput((curr) => (curr.trim() ? curr : message));
       setError(e instanceof Error ? e.message : "AHA could not answer that just now.");
     } finally {
       setBusy(false);

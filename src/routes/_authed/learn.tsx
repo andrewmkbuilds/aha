@@ -20,14 +20,17 @@ export const Route = createFileRoute("/_authed/learn")({
     session: typeof search.session === "string" ? search.session : undefined,
     subject: typeof search.subject === "string" ? search.subject : undefined,
     concept: typeof search.concept === "string" ? search.concept : undefined,
-    upload: typeof search.upload === "string" ? search.upload : undefined,
+    upload:
+      search.upload === "notes" || search.upload === "1" || search.upload === 1 || search.upload === true
+        ? "notes"
+        : undefined,
     mode: typeof search.mode === "string" ? search.mode : undefined,
   }),
   component: LearnPage,
 });
 
 function LearnPage() {
-  const { session, subject, concept, upload } = Route.useSearch();
+  const { session, subject, concept, upload, mode } = Route.useSearch();
 
   useEffect(() => {
     document.title = "Learn · AHA";
@@ -35,7 +38,14 @@ function LearnPage() {
 
   if (session) return <SessionRunner sessionId={session} />;
 
-  return <SessionSetup initialSubject={subject} initialConcept={concept} openUpload={upload === "1"} />;
+  return (
+    <SessionSetup
+      initialSubject={subject}
+      initialConcept={concept}
+      openUpload={upload === "notes"}
+      mode={mode}
+    />
+  );
 }
 
 function SessionRunner({ sessionId }: { sessionId: string }) {

@@ -5,7 +5,9 @@ import BrandLoader from "@/components/app/BrandLoader";
 import { readUrlAuthError } from "@/components/auth/parts";
 import { useAuth } from "@/lib/AuthContext";
 import { sanitizeReturnTo } from "@/lib/authReturnTo";
+import { clearPendingConsent, readPendingConsent } from "@/lib/legal";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { ahaApi } from "@/services/ahaApi";
 
 export const Route = createFileRoute("/auth/callback")({
   component: AuthCallbackPage,
@@ -76,7 +78,7 @@ function AuthCallbackPage() {
           }
         }
 
-        const { user } = await refresh();
+        let { user } = await refresh();
         if (!active) return;
 
         if (!user) {
@@ -91,6 +93,30 @@ function AuthCallbackPage() {
         if (isRecovery) {
           await navigate({ to: "/reset-password", replace: true });
           return;
+        }
+
+        const pendingConsent = readPendingConsent();
+        if (pendingConsent) {
+          if (!user.accepted_terms_at) {
+            try {
+              await ahaApi.recordConsent({
+                terms_version: pendingConsent.terms_version,
+                privacy_version: pendingConsent.privacy_version,
+                age_bracket: pendingConsent.age_bracket,
+                parental_consent_attested: pendingConsent.parental_consent_attested,
+                guardian_email: pendingConsent.guardian_email,
+                source: pendingConsent.source,
+              });
+              clearPendingConsent();
+              const updated = await refresh();
+              if (!active) return;
+              if (updated.user) user = updated.user;
+            } catch {
+              /* OnboardingFlow shows the eligibility & consent gate if recording failed here. */
+            }
+          } else {
+            clearPendingConsent();
+          }
         }
 
         if (!user.onboarded) {

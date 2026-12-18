@@ -68,6 +68,19 @@ export default function ForgettingPanel({ items = [] }: { items?: ForgettingItem
             The radar needs at least one studied concept. It appears after your first completed session.
           </p>
         </div>
+      ) : visible.length === 0 ? (
+        <div className="mt-4 rounded-xl border border-dashed border-border p-6 text-center">
+          <p className="text-[12.5px] text-muted-foreground">
+            No concepts match this filter.{" "}
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Show all
+            </button>
+          </p>
+        </div>
       ) : (
         <div className="mt-4 space-y-1.5">
           {visible.slice(0, 10).map((item) => {

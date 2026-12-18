@@ -72,6 +72,14 @@ async function resolveCurrentUser(): Promise<AuthQueryResult> {
     explanation_style: (profile?.explanation_style ?? "simple") as ExplanationStyle,
     learning_goals: profile?.learning_goals ?? "",
     onboarded: Boolean(profile?.onboarded),
+    age_bracket: profile?.age_bracket ?? null,
+    parental_consent_attested: Boolean(profile?.parental_consent_attested),
+    parental_consent_attested_at: profile?.parental_consent_attested_at ?? null,
+    guardian_email: profile?.guardian_email ?? "",
+    accepted_terms_version: profile?.accepted_terms_version ?? null,
+    accepted_terms_at: profile?.accepted_terms_at ?? null,
+    accepted_privacy_version: profile?.accepted_privacy_version ?? null,
+    accepted_privacy_at: profile?.accepted_privacy_at ?? null,
   };
 
   return { user, error: null };

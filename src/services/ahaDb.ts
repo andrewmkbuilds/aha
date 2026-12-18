@@ -177,6 +177,11 @@ export const ahaDb = {
     return storagePath;
   },
 
+  async removeStoragePath(storagePath: string): Promise<void> {
+    if (!storagePath) return;
+    await getSupabase().storage.from(BUCKET).remove([storagePath]);
+  },
+
   async deleteMaterial(material: Pick<UploadedMaterial, "id" | "storage_path">): Promise<void> {
     const supabase = getSupabase();
     if (material.storage_path) {

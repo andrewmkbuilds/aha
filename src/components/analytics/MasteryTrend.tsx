@@ -28,7 +28,7 @@ export default function MasteryTrend({ sessions }: { sessions: LearningSession[]
     >
       <div className="h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 6, right: 8, left: -22, bottom: 0 }}>
+          <LineChart data={data} margin={{ top: 6, right: 8, left: -10, bottom: 0 }}>
             <CartesianGrid stroke="rgba(139,92,246,0.14)" vertical={false} />
             <XAxis
               dataKey="label"
@@ -43,7 +43,7 @@ export default function MasteryTrend({ sessions }: { sessions: LearningSession[]
               tick={{ fontSize: 10, fill: "#8B8B9E" }}
               axisLine={false}
               tickLine={false}
-              width={44}
+              width={38}
             />
             <Tooltip contentStyle={chartTooltipStyle} formatter={(v: number) => [`${v}%`, "Mastery"]} />
             <Line

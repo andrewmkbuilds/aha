@@ -121,7 +121,9 @@ export default function DnaPanel({
           <p className="mx-auto mt-1.5 max-w-sm text-[12px] leading-relaxed text-muted-foreground">
             {patterns.length === 0
               ? "Patterns are built from your diagnosed answers after a session, never invented. Finish one session and they appear here."
-              : "Switch the filter to see your resolved patterns."}
+              : filter === "resolved"
+                ? "No resolved patterns yet. Switch the filter to see your open patterns."
+                : "No open patterns right now. Switch the filter to see your resolved patterns."}
           </p>
         </div>
       ) : (

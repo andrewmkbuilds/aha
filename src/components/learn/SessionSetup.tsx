@@ -23,13 +23,16 @@ export default function SessionSetup({
   initialSubject,
   initialConcept,
   openUpload,
+  mode,
 }: {
   initialSubject?: string;
   initialConcept?: string;
   openUpload?: boolean;
+  mode?: string;
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const isDiagnosticMode = mode === "diagnostic";
 
   const [subject, setSubject] = useState(initialSubject || "");
   const [concept, setConcept] = useState(initialConcept || "");
@@ -66,13 +69,15 @@ export default function SessionSetup({
     <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr] lg:items-start">
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-          New learning session
+          {isDiagnosticMode ? "Diagnostic quiz" : "New learning session"}
         </p>
         <h1 className="mt-2 text-[24px] font-medium tracking-[-0.03em] sm:text-[26px]">
-          What don&apos;t you understand?
+          {isDiagnosticMode ? "Find the gaps before you revise." : "What don't you understand?"}
         </h1>
         <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-muted-foreground">
-          Name one concept. AHA will diagnose it, find the wrong turn and rebuild it from there.
+          {isDiagnosticMode
+            ? "Pick a concept and AHA will run four quick diagnostic questions to pinpoint where your reasoning breaks."
+            : "Name one concept. AHA will diagnose it, find the wrong turn and rebuild it from there."}
         </p>
 
         <div className="mt-6 space-y-5">

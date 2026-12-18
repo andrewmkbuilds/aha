@@ -1,6 +1,8 @@
 export type ExplanationStyle = "simple" | "step_by_step" | "real_world" | "visual" | "analogy";
 export type Difficulty = "easy" | "medium" | "hard";
 export type MasteryStatus = "not_started" | "learning" | "needs_improvement" | "almost_mastered" | "mastered";
+export type AgeBracket = "13_to_17" | "18_plus";
+export type ConsentSource = "signup_email" | "signup_google" | "onboarding" | "settings";
 
 export interface ProfileRow {
   id: string;
@@ -10,6 +12,14 @@ export interface ProfileRow {
   explanation_style: ExplanationStyle;
   learning_goals: string;
   onboarded: boolean;
+  age_bracket?: AgeBracket | null;
+  parental_consent_attested?: boolean;
+  parental_consent_attested_at?: string | null;
+  guardian_email?: string;
+  accepted_terms_version?: string | null;
+  accepted_terms_at?: string | null;
+  accepted_privacy_version?: string | null;
+  accepted_privacy_at?: string | null;
 }
 
 export interface UploadedMaterialRow {

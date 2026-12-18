@@ -8,6 +8,8 @@ export type QuestionType = "multiple_choice" | "short_answer" | "numeric";
 export type PatternStatus = "active" | "recurring" | "resolved";
 export type ForgettingStatus = "strong" | "reinforce" | "at_risk" | "needs_review";
 export type GenomeDimensionKey = "conceptual" | "application" | "retention" | "reasoning" | "consistency";
+export type AgeBracket = "13_to_17" | "18_plus";
+export type ConsentSource = "signup_email" | "signup_google" | "onboarding" | "settings";
 
 export interface Profile {
   id: string;
@@ -17,6 +19,14 @@ export interface Profile {
   explanation_style: ExplanationStyle;
   learning_goals: string;
   onboarded: boolean;
+  age_bracket?: AgeBracket | null;
+  parental_consent_attested?: boolean;
+  parental_consent_attested_at?: string | null;
+  guardian_email?: string;
+  accepted_terms_version?: string | null;
+  accepted_terms_at?: string | null;
+  accepted_privacy_version?: string | null;
+  accepted_privacy_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -335,4 +345,12 @@ export interface AuthenticatedUser {
   explanation_style: ExplanationStyle;
   learning_goals: string;
   onboarded: boolean;
+  age_bracket?: AgeBracket | null;
+  parental_consent_attested?: boolean;
+  parental_consent_attested_at?: string | null;
+  guardian_email?: string;
+  accepted_terms_version?: string | null;
+  accepted_terms_at?: string | null;
+  accepted_privacy_version?: string | null;
+  accepted_privacy_at?: string | null;
 }

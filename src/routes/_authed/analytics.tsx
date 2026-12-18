@@ -114,7 +114,7 @@ function AnalyticsPage() {
       <PageHeader
         eyebrow="Analytics"
         title="Your learning, measured"
-        description="Every number here comes from your own sessions, answers and diagnoses — nothing is estimated."
+        description="Every number here comes from your own sessions, answers and diagnoses — no placeholder or fabricated data."
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

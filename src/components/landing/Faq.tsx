@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const ITEMS = [
@@ -19,7 +20,21 @@ const ITEMS = [
   },
   {
     q: "What happens to what AHA learns about me?",
-    a: "Your sessions, misconceptions and knowledge map are stored against your account only, enforced with PostgreSQL Row Level Security. Other students cannot see your records, and you can delete all of your data from Settings at any time.",
+    a: (
+      <>
+        Your sessions, misconceptions, explanations, and knowledge map are stored against your account in
+        Supabase PostgreSQL with Row Level Security, so other students cannot access them. AI features send
+        your study inputs server-side to our configured AI provider (currently Google Gemini) without your
+        email, user ID, or first name in prompt templates. From Settings, you can clear all learning data and
+        uploaded files at any time or permanently delete your entire account (including your login identity).
+        Routine infrastructure logs and provider backups cycle out on each provider&apos;s own schedule — see
+        our{" "}
+        <Link to="/privacy" className="text-primary underline-offset-4 hover:underline">
+          Privacy Policy
+        </Link>{" "}
+        for full details.
+      </>
+    ),
   },
   {
     q: "Does AHA replace my teacher?",

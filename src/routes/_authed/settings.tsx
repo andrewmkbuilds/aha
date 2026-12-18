@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AlertCircle, Check, FileText, Loader2, LogOut, Moon, Sun, Trash2 } from "lucide-react";
+import { Check, FileText, Loader2, LogOut, Moon, ShieldCheck, Sun, Trash2, UserX } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import PageHeader from "@/components/app/PageHeader";
@@ -39,7 +39,11 @@ function SettingsPage() {
   const [style, setStyle] = useState<ExplanationStyle>("simple");
   const [goals, setGoals] = useState("");
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [wipeOpen, setWipeOpen] = useState(false);
+  const [wiping, setWiping] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
     document.title = "Settings · AHA";
@@ -90,17 +94,30 @@ function SettingsPage() {
     }
   }
 
-  async function deleteEverything() {
-    setDeleting(true);
+  async function deleteLearningData() {
+    setWiping(true);
     try {
       await ahaApi.deleteAllUserData();
       queryClient.clear();
-      toast.success("Your AHA data was deleted");
+      toast.success("Your AHA learning data was deleted");
       await logout();
-      await navigate({ to: "/login", search: {} });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Not everything could be deleted. Please try again.");
-      setDeleting(false);
+      setWiping(false);
+    }
+  }
+
+  async function deleteAccountPermanently() {
+    if (deleteConfirm.trim() !== "DELETE") return;
+    setDeletingAccount(true);
+    try {
+      await ahaApi.deleteAccount();
+      queryClient.clear();
+      toast.success("Your AHA account was permanently deleted");
+      await logout();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Your account could not be deleted. Please try again.");
+      setDeletingAccount(false);
     }
   }
 
@@ -235,7 +252,9 @@ function SettingsPage() {
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-[14.5px] font-medium">Uploaded materials</h2>
-          <span className="text-[11px] text-muted-foreground">{materials.length} file(s)</span>
+          <span className="text-[11px] text-muted-foreground">
+            {materials.length} {materials.length === 1 ? "file" : "files"}
+          </span>
         </div>
 
         {materialsQ.isLoading ? (
@@ -290,50 +309,209 @@ function SettingsPage() {
         )}
       </section>
 
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
+          <h2 className="text-[14.5px] font-medium">Privacy &amp; consent</h2>
+        </div>
+        {user?.accepted_terms_at ? (
+          <dl className="mt-3 grid gap-3 text-[12px] sm:grid-cols-2">
+            <div>
+              <dt className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                Terms accepted
+              </dt>
+              <dd className="mt-1 text-foreground">
+                {formatDate(user.accepted_terms_at)}{" "}
+                {user.accepted_terms_version && (
+                  <span className="font-mono text-[10.5px] text-muted-foreground">
+                    ({user.accepted_terms_version})
+                  </span>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                Privacy Policy accepted
+              </dt>
+              <dd className="mt-1 text-foreground">
+                {formatDate(user.accepted_privacy_at)}{" "}
+                {user.accepted_privacy_version && (
+                  <span className="font-mono text-[10.5px] text-muted-foreground">
+                    ({user.accepted_privacy_version})
+                  </span>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                Age bracket
+              </dt>
+              <dd className="mt-1 text-foreground">
+                {user.age_bracket === "13_to_17"
+                  ? "13–17"
+                  : user.age_bracket === "18_plus"
+                    ? "18+"
+                    : "Not recorded"}
+              </dd>
+            </div>
+            {user.age_bracket === "13_to_17" && (
+              <div>
+                <dt className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                  Parent / guardian permission
+                </dt>
+                <dd className="mt-1 text-foreground">
+                  {user.parental_consent_attested ? "Self-attested" : "Not recorded"}
+                  {user.guardian_email ? (
+                    <span className="block break-all text-[11px] text-muted-foreground">
+                      {user.guardian_email}
+                    </span>
+                  ) : null}
+                </dd>
+              </div>
+            )}
+          </dl>
+        ) : (
+          <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">
+            This account was created before in-app policy version recording was added. You can review the
+            current{" "}
+            <Link to="/privacy" className="text-primary underline-offset-4 hover:underline">
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link to="/terms" className="text-primary underline-offset-4 hover:underline">
+              Terms of Service
+            </Link>{" "}
+            below.
+          </p>
+        )}
+      </section>
+
       <section className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
         <h2 className="text-[14.5px] font-medium text-destructive">Danger zone</h2>
-        <p className="mt-1.5 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
-          Deleting removes every session, question, misconception, concept, explanation, genome snapshot and
-          uploaded file, and clears your profile. This cannot be undone.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <button
-                type="button"
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-destructive px-4 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                <Trash2 className="h-3.5 w-3.5" /> Delete my data
-              </button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Delete everything in AHA?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  All learning records, your knowledge map, misconceptions, explanations and uploaded files
-                  will be permanently removed, and your profile cleared. You will be signed out.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => void deleteEverything()}
-                  className="bg-destructive text-white hover:bg-destructive/90"
+        <div className="mt-3 space-y-3">
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-destructive/20 bg-card/70 p-4 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium text-foreground">Delete learning data</p>
+              <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
+                Removes every session, question, misconception, concept, explanation, genome snapshot, and all
+                uploaded files (including any interrupted uploads), and resets your learning profile. Keeps
+                your sign-in account and policy consent record.
+              </p>
+            </div>
+            <AlertDialog open={wipeOpen} onOpenChange={(open) => !wiping && setWipeOpen(open)}>
+              <AlertDialogTrigger asChild>
+                <button
+                  type="button"
+                  disabled={wiping || deletingAccount}
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-destructive/40 bg-background px-4 text-[12.5px] font-medium text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                 >
-                  {deleting ? "Deleting…" : "Delete everything"}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                  <Trash2 className="h-3.5 w-3.5" /> Delete learning data
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete all learning data?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Every session, question, answer key, misconception, knowledge map concept, explanation,
+                    genome snapshot, and uploaded file (including any interrupted uploads) will be permanently
+                    removed, and your profile reset. Your login account and consent record stay active, and
+                    you will be signed out.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={wiping}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={wiping}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      void deleteLearningData();
+                    }}
+                    className="bg-destructive text-white hover:bg-destructive/90"
+                  >
+                    {wiping ? "Deleting…" : "Delete learning data"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
 
-          <button type="button" onClick={() => void logout()} className={`${btnGhost} h-10`}>
+          <div className="flex flex-col justify-between gap-3 rounded-xl border border-destructive/30 bg-card/70 p-4 sm:flex-row sm:items-center">
+            <div className="min-w-0">
+              <p className="text-[13px] font-medium text-foreground">Delete account permanently</p>
+              <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
+                Permanently deletes all learning data, all uploaded files, your profile, your policy consent
+                records, and your Supabase Auth login identity (email/password and any linked Google sign-in).
+                This cannot be undone.
+              </p>
+            </div>
+            <AlertDialog
+              open={deleteOpen}
+              onOpenChange={(open) => {
+                if (deletingAccount) return;
+                setDeleteOpen(open);
+                if (!open) setDeleteConfirm("");
+              }}
+            >
+              <AlertDialogTrigger asChild>
+                <button
+                  type="button"
+                  disabled={wiping || deletingAccount}
+                  className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-destructive px-4 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                >
+                  <UserX className="h-3.5 w-3.5" /> Delete account
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Permanently delete your AHA account?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This permanently removes your login account ({user?.email || "current account"}), profile,
+                    policy consent records, every learning record, and every uploaded file. Routine
+                    infrastructure logs and backups are cycled out on each provider&apos;s own schedule.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="space-y-1.5">
+                  <label htmlFor="confirm-delete-account" className="text-[12px] font-medium text-foreground">
+                    Type <span className="font-mono text-destructive">DELETE</span> to confirm
+                  </label>
+                  <input
+                    id="confirm-delete-account"
+                    value={deleteConfirm}
+                    onChange={(e) => setDeleteConfirm(e.target.value)}
+                    disabled={deletingAccount}
+                    autoComplete="off"
+                    placeholder="DELETE"
+                    className="h-10 w-full rounded-xl border border-border bg-background px-3.5 font-mono text-[13px] outline-none focus:border-destructive"
+                  />
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel disabled={deletingAccount}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={deletingAccount || deleteConfirm.trim() !== "DELETE"}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      void deleteAccountPermanently();
+                    }}
+                    className="bg-destructive text-white hover:bg-destructive/90 disabled:opacity-45"
+                  >
+                    {deletingAccount ? "Deleting account…" : "Permanently delete account"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={wiping || deletingAccount}
+            onClick={() => void logout()}
+            className={`${btnGhost} h-10`}
+          >
             <LogOut className="h-3.5 w-3.5" /> Sign out
           </button>
         </div>
-        <p className="mt-3 flex items-start gap-2 text-[11px] text-muted-foreground">
-          <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" /> Your sign-in email is managed by Supabase Auth
-          and stays until the account itself is deleted.
-        </p>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Hash, Info, Scale } from "
 import { useEffect, useState, type ReactNode } from "react";
 import SiteFooter from "@/components/landing/SiteFooter";
 import SiteNav from "@/components/landing/SiteNav";
-import { LEGAL_META, type LegalSectionItem } from "@/lib/legal";
+import { LEGAL_META, POLICY_VERSIONS, type LegalSectionItem } from "@/lib/legal";
 import { btnGhost, chip, surfaceCard } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
@@ -169,6 +169,9 @@ export default function LegalLayout({
                 </span>
                 <span className={chip}>
                   Effective: <span className="text-foreground">{LEGAL_META.effectiveDate}</span>
+                </span>
+                <span className={chip}>
+                  Version: <span className="font-mono text-foreground">{POLICY_VERSIONS[activeDoc]}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-amber-700 dark:text-amber-300">
                   <Scale className="h-3 w-3 shrink-0" aria-hidden="true" />

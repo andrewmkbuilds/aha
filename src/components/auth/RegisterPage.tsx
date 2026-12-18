@@ -3,13 +3,21 @@ import { CheckCircle2, Lock, Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import {
+  EligibilityConsentFields,
+  INITIAL_ELIGIBILITY_CONSENT,
+  type EligibilityConsentValue,
+  validateEligibilityConsent,
+} from "@/components/auth/EligibilityConsentFields";
 import { AuthError, AuthLink, GoogleAuthSection, SubmitButton } from "@/components/auth/parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/AuthContext";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { POLICY_VERSIONS, clearPendingConsent, evaluateDateOfBirth, savePendingConsent } from "@/lib/legal";
 import { getAppOrigin, getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { ahaApi } from "@/services/ahaApi";
 
 export function RegisterPage() {
   const returnTo = safeReturnTo();
@@ -18,10 +26,32 @@ export function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [consent, setConsent] = useState<EligibilityConsentValue>(INITIAL_ELIGIBILITY_CONSENT);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [resending, setResending] = useState(false);
   const [pendingEmailConfirmation, setPendingEmailConfirmation] = useState(false);
+
+  const isUnder13 = evaluateDateOfBirth(consent.dob) === "under_13";
+
+  function prepareGoogleSignup(): boolean {
+    setError("");
+    const check = validateEligibilityConsent(consent);
+    if (!check.ok) {
+      setError(check.error);
+      return false;
+    }
+    savePendingConsent({
+      age_bracket: check.ageBracket,
+      parental_consent_attested: check.parentalAttested,
+      guardian_email: check.guardianEmail,
+      terms_version: POLICY_VERSIONS.terms,
+      privacy_version: POLICY_VERSIONS.privacy,
+      source: "signup_google",
+      saved_at: new Date().toISOString(),
+    });
+    return true;
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -30,6 +60,12 @@ export function RegisterPage() {
       return;
     }
     setError("");
+
+    const check = validateEligibilityConsent(consent);
+    if (!check.ok) {
+      setError(check.error);
+      return;
+    }
     if (password.length < 8) {
       setError("Use at least 8 characters for your password.");
       return;
@@ -42,11 +78,21 @@ export function RegisterPage() {
     setBusy(true);
     try {
       const origin = getAppOrigin();
+      const acceptedAt = new Date().toISOString();
       const { data, error: signUpError } = await getSupabase().auth.signUp({
         email: email.trim(),
         password,
         options: {
           emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
+          data: {
+            age_bracket: check.ageBracket,
+            parental_consent_attested: check.parentalAttested,
+            guardian_email: check.guardianEmail,
+            accepted_terms_version: POLICY_VERSIONS.terms,
+            accepted_privacy_version: POLICY_VERSIONS.privacy,
+            accepted_at: acceptedAt,
+            consent_source: "signup_email",
+          },
         },
       });
 
@@ -56,8 +102,23 @@ export function RegisterPage() {
         return;
       }
 
+      clearPendingConsent();
+
       if (data.session) {
-        await refresh();
+        const current = await refresh();
+        if (current.user && !current.user.accepted_terms_at) {
+          await ahaApi
+            .recordConsent({
+              terms_version: POLICY_VERSIONS.terms,
+              privacy_version: POLICY_VERSIONS.privacy,
+              age_bracket: check.ageBracket,
+              parental_consent_attested: check.parentalAttested,
+              guardian_email: check.guardianEmail,
+              source: "signup_email",
+            })
+            .then(() => refresh())
+            .catch(() => {});
+        }
         await navigate({ to: "/onboarding", replace: true });
         return;
       }
@@ -133,8 +194,19 @@ export function RegisterPage() {
 
   return (
     <AuthLayout title="Create your account" subtitle="Start diagnosing what you actually understand.">
-      <GoogleAuthSection returnTo={returnTo} onError={setError} />
       <AuthError>{error}</AuthError>
+      <div className="mb-5">
+        <EligibilityConsentFields
+          idPrefix="register"
+          value={consent}
+          onChange={(next) => {
+            setConsent(next);
+            if (error) setError("");
+          }}
+          disabled={busy}
+        />
+      </div>
+      <GoogleAuthSection returnTo={returnTo} onError={setError} beforeRedirect={prepareGoogleSignup} />
       <form onSubmit={submit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="register-email">Email</Label>
@@ -147,12 +219,11 @@ export function RegisterPage() {
               id="register-email"
               type="email"
               autoComplete="email"
-              autoFocus
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="pl-10"
-              disabled={busy}
+              disabled={busy || isUnder13}
               required
             />
           </div>
@@ -173,7 +244,7 @@ export function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="pl-10"
-              disabled={busy}
+              disabled={busy || isUnder13}
               minLength={8}
               required
             />
@@ -195,14 +266,14 @@ export function RegisterPage() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               className="pl-10"
-              disabled={busy}
+              disabled={busy || isUnder13}
               minLength={8}
               required
             />
           </div>
         </div>
 
-        <SubmitButton busy={busy} busyLabel="Creating account…">
+        <SubmitButton busy={busy} disabled={isUnder13} busyLabel="Creating account…">
           Create account
         </SubmitButton>
       </form>

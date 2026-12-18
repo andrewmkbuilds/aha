@@ -34,7 +34,7 @@ export function AuthLayout({ title, subtitle, footer, children }: AuthLayoutProp
           )}
         </div>
 
-        <div className="rounded-2xl border border-border bg-card p-7 text-card-foreground shadow-[0_24px_60px_-36px_rgba(0,0,0,0.65)]">
+        <div className="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-[0_24px_60px_-36px_rgba(0,0,0,0.65)] sm:p-7">
           {children}
         </div>
 

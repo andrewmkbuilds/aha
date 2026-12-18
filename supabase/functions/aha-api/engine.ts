@@ -564,7 +564,8 @@ Judge evidence, not effort:
 Return JSON only.`;
 
   const raw = await invokeStructuredJSON(prompt, VERIFY_SCHEMA);
-  const transferOk = Boolean(raw.transfer_correct);
+  const transferQuestion = [...questions].reverse().find((q) => q.phase === "transfer");
+  const transferOk = Boolean(raw.transfer_correct) && transferQuestion?.is_correct === true;
   const rawStatus = str(raw.mastery_status);
   let status = (
     ["learning", "needs_improvement", "almost_mastered", "mastered"].includes(rawStatus)
@@ -572,8 +573,8 @@ Return JSON only.`;
       : "learning"
   ) as VerificationData["mastery_status"];
 
-  // Structural guarantee: mastery is impossible without verified transfer.
-  if (!transferOk && status === "mastered") status = "almost_mastered";
+  // Structural guarantee: mastery is impossible without verified independent transfer.
+  if ((!transferOk || hintsUsed >= 3) && status === "mastered") status = "almost_mastered";
   const score = Math.max(0, Math.min(100, Math.round(num(raw.mastery_score, 0))));
 
   return {

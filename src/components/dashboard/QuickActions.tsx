@@ -19,7 +19,7 @@ export default function QuickActions() {
         </Link>
         <Link
           to="/learn"
-          search={{ upload: "1" }}
+          search={{ upload: "notes" }}
           className="group rounded-xl border border-border p-3 transition-colors hover:border-primary/40 hover:bg-secondary/60"
         >
           <Upload className="h-4 w-4 text-primary" />

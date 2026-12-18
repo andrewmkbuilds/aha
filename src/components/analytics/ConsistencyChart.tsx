@@ -1,4 +1,5 @@
 import ChartCard from "@/components/analytics/ChartCard";
+import { localDayKey } from "@/lib/aha";
 import type { LearningSession } from "@/types/database";
 
 export default function ConsistencyChart({ sessions }: { sessions: LearningSession[] }) {
@@ -11,7 +12,7 @@ export default function ConsistencyChart({ sessions }: { sessions: LearningSessi
     start.setDate(start.getDate() - 6);
     start.setHours(0, 0, 0, 0);
     weeks.push({
-      key: start.toISOString().slice(0, 10),
+      key: localDayKey(start),
       label: start.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
       start,
       end,
@@ -26,7 +27,12 @@ export default function ConsistencyChart({ sessions }: { sessions: LearningSessi
   });
 
   const max = Math.max(1, ...weeks.map((w) => w.count));
-  const activeDays = new Set(sessions.map((s) => (s.created_at || "").slice(0, 10))).size;
+  const activeDays = new Set(
+    sessions
+      .map((s) => (s.created_at ? new Date(s.created_at) : null))
+      .filter((d): d is Date => Boolean(d && !Number.isNaN(d.getTime())))
+      .map((d) => localDayKey(d)),
+  ).size;
 
   return (
     <ChartCard

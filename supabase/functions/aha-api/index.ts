@@ -153,6 +153,105 @@ async function loadProfile(db: SupabaseClient, userId: string): Promise<ProfileR
   };
 }
 
+async function listAllUserStoragePaths(admin: SupabaseClient, userId: string): Promise<string[]> {
+  if (!userId || userId.includes("/") || userId.includes("..")) {
+    throw new HttpError("Invalid user identifier for storage cleanup.", 400);
+  }
+  const paths: string[] = [];
+  const queue: string[] = [userId];
+  const limit = 1000;
+
+  while (queue.length > 0) {
+    const prefix = queue.shift()!;
+    let offset = 0;
+    while (true) {
+      const { data, error } = await admin.storage.from("study-materials").list(prefix, {
+        limit,
+        offset,
+        sortBy: { column: "name", order: "asc" },
+      });
+      if (error) {
+        throw new HttpError("Could not inspect uploaded storage files for deletion.", 500);
+      }
+      const entries = data ?? [];
+      for (const entry of entries) {
+        if (!entry.name) continue;
+        const fullPath = `${prefix}/${entry.name}`;
+        if (!fullPath.startsWith(`${userId}/`) || fullPath.includes("..")) continue;
+        if (entry.id === null) {
+          queue.push(fullPath);
+        } else {
+          paths.push(fullPath);
+        }
+      }
+      if (entries.length < limit) break;
+      offset += limit;
+    }
+  }
+  return paths;
+}
+
+async function purgeUserStorageAndDomainData(
+  db: SupabaseClient,
+  admin: SupabaseClient,
+  userId: string,
+): Promise<number> {
+  // Collect both live Storage objects (including orphaned/nested uploads) and any indexed paths.
+  const [listedPaths, matsRes] = await Promise.all([
+    listAllUserStoragePaths(admin, userId),
+    db.from("uploaded_materials").select("storage_path").eq("user_id", userId),
+  ]);
+  if (matsRes.error) {
+    throw new HttpError("Could not read uploaded material records for deletion.", 500);
+  }
+
+  const allPaths = new Set<string>(listedPaths);
+  for (const row of matsRes.data ?? []) {
+    const p = typeof row.storage_path === "string" ? row.storage_path : "";
+    if (p && p.startsWith(`${userId}/`) && !p.includes("..")) {
+      allPaths.add(p);
+    }
+  }
+
+  const pathList = [...allPaths];
+  const chunkSize = 100;
+  for (let i = 0; i < pathList.length; i += chunkSize) {
+    const chunk = pathList.slice(i, i + chunkSize);
+    const { error: removeErr } = await admin.storage.from("study-materials").remove(chunk);
+    if (removeErr) {
+      throw new HttpError("Could not delete one or more uploaded files from storage.", 500);
+    }
+  }
+
+  // Purge every learning domain table cleanly (respecting FK order; answer keys cascade with questions).
+  const firstBatch = await Promise.all([
+    db.from("questions").delete().eq("user_id", userId),
+    db.from("misconceptions").delete().eq("user_id", userId),
+    db.from("learning_progress").delete().eq("user_id", userId),
+    db.from("explanation_attempts").delete().eq("user_id", userId),
+    db.from("misconception_patterns").delete().eq("user_id", userId),
+    db.from("genome_snapshots").delete().eq("user_id", userId),
+  ]);
+  if (firstBatch.some((r) => r.error)) {
+    throw new HttpError("Could not delete all learning records. Please try again.", 500);
+  }
+
+  const sessionsRes = await db.from("learning_sessions").delete().eq("user_id", userId);
+  if (sessionsRes.error) {
+    throw new HttpError("Could not delete learning sessions. Please try again.", 500);
+  }
+
+  const secondBatch = await Promise.all([
+    db.from("concepts").delete().eq("user_id", userId),
+    db.from("uploaded_materials").delete().eq("user_id", userId),
+  ]);
+  if (secondBatch.some((r) => r.error)) {
+    throw new HttpError("Could not delete concepts or uploaded material metadata.", 500);
+  }
+
+  return pathList.length;
+}
+
 async function ownSession(
   db: SupabaseClient,
   userId: string,
@@ -412,6 +511,35 @@ const evaluateExplanationSchema = z.object({
   response: z.string().min(40).max(6000),
   session_id: z.string().max(120).optional().default(""),
 });
+
+const recordConsentSchema = z
+  .object({
+    terms_version: z.string().trim().min(1).max(80),
+    privacy_version: z.string().trim().min(1).max(80),
+    age_bracket: z.enum(["13_to_17", "18_plus"]),
+    parental_consent_attested: z.boolean().optional().default(false),
+    guardian_email: z.string().trim().max(254).optional().default(""),
+    source: z
+      .enum(["signup_email", "signup_google", "onboarding", "settings"])
+      .optional()
+      .default("onboarding"),
+  })
+  .superRefine((val, ctx) => {
+    if (val.age_bracket === "13_to_17" && !val.parental_consent_attested) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Parent or legal guardian permission is required for ages 13 to 17.",
+        path: ["parental_consent_attested"],
+      });
+    }
+    if (val.guardian_email && !z.string().email().safeParse(val.guardian_email).success) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please enter a valid parent or guardian email address, or leave it blank.",
+        path: ["guardian_email"],
+      });
+    }
+  });
 
 /* ------------------------------------------------------------------ */
 /* Main Handler                                                        */
@@ -694,6 +822,14 @@ Deno.serve(async (req: Request) => {
         const session = await ownSession(db, user.id, data.sessionId);
         const all = await sessionQuestions(db, user.id, session.id);
         const challenges = all.filter((q) => q.phase === "challenge");
+        const pendingChallenge = challenges.find((q) => q.is_correct === null || q.is_correct === undefined);
+        if (pendingChallenge) {
+          return jsonResponse(req, {
+            question: publicQuestion(pendingChallenge),
+            index: challenges.length,
+            total: MAX_CHALLENGES,
+          });
+        }
         const previous = all.map((q) => q.prompt);
 
         const answeredChallenges = challenges.filter(
@@ -759,6 +895,16 @@ Deno.serve(async (req: Request) => {
         const qRow = question as QuestionRow;
         const session = await ownSession(db, user.id, qRow.session_id);
         const keys = await loadAnswerKeys(admin, [qRow.id]);
+
+        if (qRow.is_correct !== null && qRow.is_correct !== undefined) {
+          return jsonResponse(req, {
+            correct: qRow.is_correct,
+            feedback: qRow.feedback,
+            correct_answer: keys.get(qRow.id) ?? "",
+            explanation: qRow.explanation,
+            alreadyAnswered: true,
+          });
+        }
 
         const grade = await gradeAnswer({
           questionPrompt: qRow.prompt,
@@ -1139,6 +1285,10 @@ Deno.serve(async (req: Request) => {
           .single();
 
         if (createErr || !created) {
+          await admin.storage
+            .from("study-materials")
+            .remove([data.storage_path])
+            .catch(() => {});
           throw new HttpError("Could not register uploaded study material.", 500);
         }
 
@@ -1242,9 +1392,13 @@ Deno.serve(async (req: Request) => {
         const session = await ownSession(db, user.id, data.sessionId);
         const inputs = await loadIntelligenceInputs(db, user.id);
 
-        const synced = inputs.patterns.some((p) =>
-          (p.evidence || []).some((e) => e.session_id === session.id),
-        );
+        const completedMs = session.completed_at ? Date.parse(session.completed_at) : Number.NaN;
+        const hasSnapshotForSession =
+          Number.isFinite(completedMs) &&
+          inputs.snapshots.some((s) => s.trigger === "session" && Date.parse(s.captured_at) >= completedMs);
+        const synced =
+          inputs.patterns.some((p) => (p.evidence || []).some((e) => e.session_id === session.id)) ||
+          hasSnapshotForSession;
 
         let created = 0;
         let updated = 0;
@@ -1481,35 +1635,53 @@ Deno.serve(async (req: Request) => {
         return jsonResponse(req, { attempt, genome });
       }
 
-      case "deleteAllUserData": {
-        // Delete all stored files under "<user_id>/*" in private bucket first
-        const { data: mats } = await db
-          .from("uploaded_materials")
-          .select("storage_path")
-          .eq("user_id", user.id);
+      case "recordConsent": {
+        const data = recordConsentSchema.parse(rawData);
+        const acceptedAt = new Date().toISOString();
+        const isMinor = data.age_bracket === "13_to_17";
+        const parentalAttested = isMinor ? Boolean(data.parental_consent_attested) : false;
+        const guardianEmail = isMinor ? data.guardian_email : "";
 
-        const paths = (mats ?? [])
-          .map((m) => m.storage_path as string)
-          .filter((p) => p && p.startsWith(`${user.id}/`));
-        if (paths.length) {
-          await db.storage.from("study-materials").remove(paths);
+        const { error: logErr } = await db.from("policy_consents").insert({
+          user_id: user.id,
+          terms_version: data.terms_version,
+          privacy_version: data.privacy_version,
+          age_bracket: data.age_bracket,
+          parental_consent_attested: parentalAttested,
+          guardian_email: guardianEmail,
+          source: data.source,
+          accepted_at: acceptedAt,
+        });
+        if (logErr) {
+          throw new HttpError("Could not record your policy acceptance. Please try again.", 500);
         }
 
-        // Purge every domain table cleanly (respecting FK order)
-        await Promise.all([
-          db.from("questions").delete().eq("user_id", user.id),
-          db.from("misconceptions").delete().eq("user_id", user.id),
-          db.from("learning_progress").delete().eq("user_id", user.id),
-          db.from("explanation_attempts").delete().eq("user_id", user.id),
-          db.from("misconception_patterns").delete().eq("user_id", user.id),
-          db.from("genome_snapshots").delete().eq("user_id", user.id),
-        ]);
-        await db.from("learning_sessions").delete().eq("user_id", user.id);
-        await Promise.all([
-          db.from("concepts").delete().eq("user_id", user.id),
-          db.from("uploaded_materials").delete().eq("user_id", user.id),
-        ]);
-        await db
+        const { error: profErr } = await db.from("profiles").upsert(
+          {
+            id: user.id,
+            age_bracket: data.age_bracket,
+            parental_consent_attested: parentalAttested,
+            parental_consent_attested_at: parentalAttested ? acceptedAt : null,
+            guardian_email: guardianEmail,
+            accepted_terms_version: data.terms_version,
+            accepted_terms_at: acceptedAt,
+            accepted_privacy_version: data.privacy_version,
+            accepted_privacy_at: acceptedAt,
+          },
+          { onConflict: "id" },
+        );
+        if (profErr) {
+          throw new HttpError("Could not update your profile consent record. Please try again.", 500);
+        }
+
+        return jsonResponse(req, { ok: true, accepted_at: acceptedAt });
+      }
+
+      case "deleteAllUserData": {
+        const deletedStorageFiles = await purgeUserStorageAndDomainData(db, admin, user.id);
+
+        // Reset learning profile fields while keeping the active login account and policy consent audit log.
+        const { error: resetErr } = await db
           .from("profiles")
           .update({
             first_name: "",
@@ -1520,8 +1692,35 @@ Deno.serve(async (req: Request) => {
             onboarded: false,
           })
           .eq("id", user.id);
+        if (resetErr) {
+          throw new HttpError("Your learning data was cleared, but we could not reset your profile.", 500);
+        }
 
-        return jsonResponse(req, { ok: true });
+        return jsonResponse(req, { ok: true, deletedStorageFiles });
+      }
+
+      case "deleteAccount": {
+        const deletedStorageFiles = await purgeUserStorageAndDomainData(db, admin, user.id);
+
+        const consentRes = await db.from("policy_consents").delete().eq("user_id", user.id);
+        if (consentRes.error) {
+          throw new HttpError("Could not delete policy consent records for this account.", 500);
+        }
+        const profileRes = await db.from("profiles").delete().eq("id", user.id);
+        if (profileRes.error) {
+          throw new HttpError("Could not delete your profile record. Please try again.", 500);
+        }
+
+        const { error: deleteUserErr } = await admin.auth.admin.deleteUser(user.id);
+        if (deleteUserErr) {
+          console.error(`[aha-api] deleteUser failed for account: ${deleteUserErr.message}`);
+          throw new HttpError(
+            "Your AHA data was removed, but we could not delete your login account. Please contact support.",
+            500,
+          );
+        }
+
+        return jsonResponse(req, { ok: true, deletedStorageFiles });
       }
 
       default:

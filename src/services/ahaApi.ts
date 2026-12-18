@@ -1,6 +1,8 @@
 import { getSupabase } from "@/lib/supabase";
 import type {
+  AgeBracket,
   Concept,
+  ConsentSource,
   Diagnosis,
   Difficulty,
   ExplanationAttempt,
@@ -185,7 +187,22 @@ export const ahaApi = {
     );
   },
 
+  recordConsent(input: {
+    terms_version: string;
+    privacy_version: string;
+    age_bracket: AgeBracket;
+    parental_consent_attested?: boolean;
+    guardian_email?: string;
+    source?: ConsentSource;
+  }) {
+    return callEdge<{ ok: boolean; accepted_at: string }>("recordConsent", input);
+  },
+
   deleteAllUserData() {
-    return callEdge<{ ok: boolean }>("deleteAllUserData");
+    return callEdge<{ ok: boolean; deletedStorageFiles?: number }>("deleteAllUserData");
+  },
+
+  deleteAccount() {
+    return callEdge<{ ok: boolean; deletedStorageFiles?: number }>("deleteAccount");
   },
 };
