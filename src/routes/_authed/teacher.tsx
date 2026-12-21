@@ -374,7 +374,12 @@ function TeacherHubPage() {
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={activeIntel.masteryDistribution} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.5} />
-                          <XAxis dataKey="bucket" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} />
+                          <XAxis
+                            dataKey="bucket"
+                            interval={0}
+                            tickFormatter={(v: string) => v.split(" (")[0]}
+                            tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                          />
                           <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
                           <Tooltip
                             contentStyle={{

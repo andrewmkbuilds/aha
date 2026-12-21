@@ -346,6 +346,7 @@ function ExamSimulatorPage() {
                   <XAxis dataKey="topic" tick={{ fontSize: 10.5, fill: "hsl(var(--muted-foreground))" }} />
                   <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }} />
                   <Tooltip
+                    formatter={(value) => [`${value}%`, "Score"]}
                     contentStyle={{
                       background: "hsl(var(--card))",
                       border: "1px solid hsl(var(--border))",
@@ -353,7 +354,7 @@ function ExamSimulatorPage() {
                       fontSize: 11.5,
                     }}
                   />
-                  <Bar dataKey="percentage" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="percentage" name="Score" fill="#8B5CF6" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
