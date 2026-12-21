@@ -1,5 +1,5 @@
-import { useNavigate } from "@tanstack/react-router";
-import { Lock, Mail } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Lock, Mail, Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { AuthLayout } from "@/components/auth/AuthLayout";
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/AuthContext";
 import { safeReturnTo } from "@/lib/authReturnTo";
+import { disableDemoMode } from "@/lib/demoMode";
 import { getAppOrigin, getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 
 export function LoginPage({ initialError }: { initialError?: string }) {
@@ -42,6 +43,7 @@ export function LoginPage({ initialError }: { initialError?: string }) {
     setNeedsConfirmation(false);
     setBusy(true);
     try {
+      disableDemoMode();
       const { error: signInError } = await getSupabase().auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -179,6 +181,15 @@ export function LoginPage({ initialError }: { initialError?: string }) {
           Create one
         </AuthLink>
       </p>
+
+      <div className="mt-4 border-t border-border pt-4 text-center">
+        <Link
+          to="/demo"
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-primary hover:underline"
+        >
+          <Sparkles className="h-3.5 w-3.5" /> Exploring for ForgeHacks? Launch Judge Demo Sandbox
+        </Link>
+      </div>
     </AuthLayout>
   );
 }

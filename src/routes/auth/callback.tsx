@@ -5,6 +5,7 @@ import BrandLoader from "@/components/app/BrandLoader";
 import { readUrlAuthError } from "@/components/auth/parts";
 import { useAuth } from "@/lib/AuthContext";
 import { sanitizeReturnTo } from "@/lib/authReturnTo";
+import { disableDemoMode } from "@/lib/demoMode";
 import { clearPendingConsent, readPendingConsent } from "@/lib/legal";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import { ahaApi } from "@/services/ahaApi";
@@ -30,6 +31,7 @@ function AuthCallbackPage() {
     let active = true;
 
     async function complete() {
+      disableDemoMode();
       const urlError = readUrlAuthError();
       if (urlError) {
         if (active) {

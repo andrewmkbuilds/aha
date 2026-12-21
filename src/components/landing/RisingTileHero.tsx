@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Play, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
 
@@ -113,7 +113,7 @@ export default function RisingTileHero() {
             master what actually matters.
           </p>
 
-          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <Link
               to={startHref}
               className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F75FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
@@ -121,12 +121,19 @@ export default function RisingTileHero() {
               Start learning
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
+            <Link
+              to="/demo"
+              className="inline-flex h-12 items-center gap-2 rounded-full border border-[#A78BFA]/45 bg-[#8B5CF6]/15 px-6 text-[15px] font-medium text-[#F4F4F8] transition-colors duration-200 hover:border-[#A78BFA] hover:bg-[#8B5CF6]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#C4B5FD]" />
+              Try Judge Demo
+            </Link>
             <a
               href="#how-it-works"
               className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-[15px] font-medium text-[#E7E7F0] transition-colors duration-200 hover:border-white/30 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
             >
               <Play className="h-3.5 w-3.5" />
-              Explore how it works
+              How it works
             </a>
           </div>
         </div>

@@ -1,6 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Brain, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  Brain,
+  CalendarClock,
+  ClipboardCheck,
+  Cpu,
+  FlaskConical,
+  Mic,
+  Network,
+  Plus,
+  Swords,
+} from "lucide-react";
 import { useEffect, useMemo } from "react";
 import PageHeader from "@/components/app/PageHeader";
 import ActivityList from "@/components/dashboard/ActivityList";
@@ -9,6 +20,7 @@ import MapPreview from "@/components/dashboard/MapPreview";
 import OverviewStats, { type ActivityDay } from "@/components/dashboard/OverviewStats";
 import QuickActions from "@/components/dashboard/QuickActions";
 import Recommendations from "@/components/dashboard/Recommendations";
+import InsightEnginePanel from "@/components/intelligence/InsightEnginePanel";
 import { localDayKey } from "@/lib/aha";
 import { useAuth } from "@/lib/AuthContext";
 import { btnPrimary } from "@/lib/ui";
@@ -18,6 +30,16 @@ import { ahaDb } from "@/services/ahaDb";
 export const Route = createFileRoute("/_authed/dashboard")({
   component: DashboardPage,
 });
+
+const SUITE_LINKS = [
+  { to: "/knowledge-map", label: "Neural Map", desc: "Zoomable universe & AI gap discovery", icon: Network },
+  { to: "/cognitive-twin", label: "Cognitive Twin", desc: "Evidence-based thinking profile", icon: Cpu },
+  { to: "/tutor", label: "Live AI Tutor", desc: "8 modes + understanding detection", icon: Mic },
+  { to: "/lab", label: "Learning Lab", desc: "Diagrams, handwriting & study kits", icon: FlaskConical },
+  { to: "/exam", label: "Exam Simulator", desc: "Timed exams & rubric intelligence", icon: ClipboardCheck },
+  { to: "/arena", label: "Knowledge Arena", desc: "Boss battles & verified streaks", icon: Swords },
+  { to: "/planner", label: "Study Planner", desc: "Dynamic adaptive exam schedule", icon: CalendarClock },
+] as const;
 
 function DashboardPage() {
   const { user } = useAuth();
@@ -40,6 +62,14 @@ function DashboardPage() {
     queryKey: ["recommendations"],
     queryFn: () => ahaApi.recommendNext(),
     staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    retry: 1,
+  });
+
+  const insightsQ = useQuery({
+    queryKey: ["insights"],
+    queryFn: () => ahaApi.getInsights(),
+    staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
     retry: 1,
   });
@@ -88,7 +118,7 @@ function DashboardPage() {
       <PageHeader
         eyebrow={`Welcome back, ${name}`}
         title="Ready to understand something new?"
-        description="Pick one concept you are unsure about. AHA will diagnose it, rebuild it and then test whether it stuck."
+        description="Pick one concept you are unsure about. AHA diagnoses how you think, rebuilds mental models, and verifies transfer."
         actions={
           <Link to="/learn" search={{}} className={btnPrimary}>
             <Plus className="h-3.5 w-3.5" /> New session
@@ -101,6 +131,30 @@ function DashboardPage() {
         sessions={sessions}
         activity={activity}
         loading={conceptsQ.isLoading || sessionsQ.isLoading}
+      />
+
+      {/* AHA 2.0 Adaptive Intelligence Suite Strip */}
+      <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
+        {SUITE_LINKS.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to as "/dashboard"}
+            className="group rounded-2xl border border-border bg-card p-3.5 transition-colors hover:border-primary/45"
+          >
+            <item.icon className="h-4 w-4 text-primary" />
+            <p className="mt-2.5 text-[12.5px] font-medium leading-tight group-hover:text-primary">
+              {item.label}
+            </p>
+            <p className="mt-1 text-[10.5px] leading-snug text-muted-foreground">{item.desc}</p>
+          </Link>
+        ))}
+      </section>
+
+      {/* AHA Insight Engine */}
+      <InsightEnginePanel
+        insights={insightsQ.data?.insights ?? []}
+        loading={insightsQ.isLoading}
+        compact
       />
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
@@ -126,10 +180,10 @@ function DashboardPage() {
             <Brain className="h-4 w-4 text-primary" />
           </span>
           <div>
-            <p className="text-[14px] font-medium">Understanding engine</p>
+            <p className="text-[14px] font-medium">Understanding Engine &amp; Forgetting Radar 2.0</p>
             <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-muted-foreground">
-              Your misconception DNA, the five dimensions behind your performance, and what is likely to fade
-              next.
+              Your misconception DNA, five genome dimensions, 14-day forgetting forecast, and daily memory
+              missions.
             </p>
           </div>
         </div>
@@ -145,7 +199,8 @@ function DashboardPage() {
           <div>
             <p className="text-[14px] font-medium">Not sure what to study?</p>
             <p className="mt-1 text-[12.5px] text-muted-foreground">
-              Upload your class notes and AHA will build diagnostics from them.
+              Upload your class notes, diagrams, or handwritten sheets in AHA Learning Lab or start diagnostics
+              directly.
             </p>
           </div>
           <Link

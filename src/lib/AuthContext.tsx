@@ -1,5 +1,6 @@
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { DEMO_USER, disableDemoMode, enableDemoMode, isDemoMode } from "@/lib/demoMode";
 import {
   fetchAuthProviderSettings,
   getSupabase,
@@ -22,13 +23,16 @@ function hasPendingAuthCallback(): boolean {
 }
 
 async function resolveCurrentUser(): Promise<AuthQueryResult> {
+  if (isDemoMode()) {
+    return { user: DEMO_USER, error: null };
+  }
+
   if (!isSupabaseConfigured) {
     return { user: null, error: null };
   }
 
   const supabase = getSupabase();
 
-  // Ensure Supabase finishes initializing and parsing any URL auth tokens before inspecting session.
   if (hasPendingAuthCallback() && typeof supabase.auth.initialize === "function") {
     try {
       await supabase.auth.initialize();
@@ -44,7 +48,6 @@ async function resolveCurrentUser(): Promise<AuthQueryResult> {
 
   const { data: userData, error: userErr } = await supabase.auth.getUser();
   if (userErr || !userData.user) {
-    // Clear stale localStorage sessions for deleted or invalidated users so route guards do not reuse them.
     const status = typeof userErr?.status === "number" ? userErr.status : 0;
     const msg = userErr?.message ?? "";
     if (status === 401 || status === 403 || /user.*not.*found|session.*not.*found|invalid jwt/i.test(msg)) {
@@ -113,9 +116,12 @@ export function useAuthProviders(): AuthProviderSettings {
 interface AuthContextValue {
   user: AuthenticatedUser | null;
   isAuthenticated: boolean;
+  isDemo: boolean;
   isLoadingAuth: boolean;
   authError: { type: string; message: string } | null;
   refresh: () => Promise<AuthQueryResult>;
+  enterDemo: (targetPath?: string) => void;
+  exitDemo: (targetPath?: string) => void;
   logout: () => Promise<void>;
 }
 
@@ -131,6 +137,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
+      if (isDemoMode()) return;
       if (event === "SIGNED_OUT") {
         queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
         queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "auth" });
@@ -150,6 +157,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: data?.user ?? null,
       isAuthenticated: Boolean(data?.user),
+      isDemo: Boolean(data?.user?.isDemo),
       isLoadingAuth: isPending,
       authError:
         data?.error ??
@@ -157,10 +165,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ? { type: "unknown", message: error instanceof Error ? error.message : "Failed to load session" }
           : null),
       refresh: () => queryClient.fetchQuery({ ...authQuery, staleTime: 0 }),
+      enterDemo: (targetPath = "/dashboard") => {
+        enableDemoMode();
+        queryClient.clear();
+        queryClient.setQueryData(authQuery.queryKey, { user: DEMO_USER, error: null });
+        window.location.assign(targetPath);
+      },
+      exitDemo: (targetPath = "/") => {
+        disableDemoMode();
+        queryClient.clear();
+        queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
+        window.location.replace(targetPath);
+      },
       logout: async () => {
+        const wasDemo = isDemoMode();
+        disableDemoMode();
         await queryClient.cancelQueries();
         queryClient.setQueryData(authQuery.queryKey, { user: null, error: null });
-        if (isSupabaseConfigured) {
+        if (!wasDemo && isSupabaseConfigured) {
           await getSupabase()
             .auth.signOut({ scope: "local" })
             .catch(() => {});

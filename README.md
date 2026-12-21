@@ -1,29 +1,28 @@
-# AHA
+# AHA! 2.0
 
 **Don't just learn it. Understand it.**
 
-AHA is an AI-assisted study and mastery verification platform built for high-school and independent learners. Instead of giving answers or tracking passive review, AHA runs a structured six-stage learning loop that diagnoses misconceptions, rebuilds mental models from the exact gap found, adapts challenge difficulty, and only marks a concept as mastered once the student passes an unseen transfer question.
+AHA! 2.0 is an Adaptive Intelligence & Personal Learning System built for ForgeHacks December 2026. Moving far beyond passive review or generic AI chat, AHA diagnoses how a student actually thinks, visualizes multi-subject knowledge networks with hidden gap discovery, builds a non-clinical Cognitive Twin, adapts live tutoring across 8 pedagogical modes with real-time understanding detection, analyzes multimodal diagrams & handwritten notes, runs timed rubric-graded Exam Simulations, and gives educators anonymized classroom intelligence.
+
+> **For Judges:** Visit **`/demo`** (or click **Try Judge Demo** on the home page) to explore every AHA 2.0 capability immediately in an isolated sandbox (`Maya Lin, Grade 11`) with zero sign-up or API keys required.
 
 ---
 
-## Product Capabilities
+## Product Capabilities (AHA 1.0 + 2.0)
 
-- **Six-Stage Learning Loop** (`/learn`):
-  1. **Diagnose** — 4 adaptive diagnostic questions tailored to grade level, difficulty, and optional uploaded study notes.
-  2. **Identify** — Pinpoints specific reasoning errors and recurring misconceptions backed by student quotes.
-  3. **Rebuild** — Targeted explanation matched to the student's preferred explanation style (`simple`, `step_by_step`, `real_world`, `visual`, `analogy`) plus an interactive Socratic AI tutor.
-  4. **Challenge** — Adaptive multi-step practice problems with on-demand hints and immediate grading feedback.
-  5. **Verify** — An unseen transfer question that tests whether understanding holds in a new context.
-  6. **Track** — Persists mastery score, prerequisites, resolved misconceptions, and updates the Understanding Engine.
-- **AHA Understanding Engine** (`/understanding`):
-  - **Learning Genome** — Five deterministic dimensions (`Conceptual`, `Application`, `Retention`, `Reasoning`, `Consistency`) computed from recorded answers, sessions, and written explanations, with historical trend snapshots.
-  - **Misconception DNA** — Deduplicates and tracks active, recurring, and resolved reasoning error patterns across sessions.
-  - **Forgetting Radar** — Predicts retention decay based on mastery, verification status, attempt history, and time since last review.
-  - **Verified Mastery & Explanation History** — Audit trail of transfer-verified concepts and written explanations.
-- **Explain It Back** (`/explain`): Free-form written explanation rubric scoring conceptual accuracy, reasoning, application, and clarity, quoting unsupported assumptions directly back to the student.
-- **Knowledge Map** (`/knowledge-map`): Interactive prerequisite dependency graph (`Graph` view) and topic hierarchy (`Topics` view) with mastery filtering and per-concept session history.
-- **Study Materials Upload**: Private per-user file storage (`PDF`, `TXT`, `MD`, `PNG`, `JPG` up to 15 MB) with server-side AI extraction into structured topics and key points.
-- **Analytics & Revision Centre** (`/analytics`, `/revision`): Mastery trend, subject performance, difficulty-stratified accuracy, weekly consistency, misconception aggregation, and prioritized AI revision plans.
+- **Six-Stage Learning Loop** (`/learn`): Diagnose → Identify Misconceptions → Rebuild Understanding → Adaptive Challenge → Unseen Transfer Verification → Track Mastery (mastery is strictly locked behind verified transfer).
+- **AHA Neural Map + AI Knowledge Gap Discovery** (`/knowledge-map`): Interactive zoomable/pannable multi-subject Knowledge Universe with 7 distinct node states (Mastered, Partially understood, Currently learning, Weak, Misconception detected, At risk of forgetting, Unexplored / Gap), animated prerequisite & cross-subject bridges, historical session inspection, and evidence-backed AI discovery of unseen knowledge gaps.
+- **AHA Cognitive Twin** (`/cognitive-twin`): Evidence-based thinking profile separating deterministic observed metrics (response pacing, fast-miss rushing signals, diagnostic→transfer gap, hint reliance, difficulty progression, explanation trend) from AI working hypotheses — strictly non-clinical (never claims intelligence or psychological diagnoses).
+- **AHA Live AI Tutor + Voice Learning** (`/tutor` & in-lesson tutor): 8 pedagogical modes (`Explain Like I'm 10`, `Step-by-Step Teacher`, `Real-World Examples`, `Visual Thinker`, `Socratic Questioning`, `Exam Preparation`, `Challenge Me`, `Teach Me From Zero`), real-time **Live Understanding Detection** (`understands`, `partial`, `guessing`, `memorised`, `misconception`, `needs_reexplanation`), source grounding, and browser Web Speech API voice input/output with seamless text fallback.
+- **AHA Multimodal Learning Lab** (`/lab`): Upload PDFs, diagrams, screenshots, handwritten notes, or text; runs **Diagram Understanding** (labeled components, relationships, suspected label errors, component questions), **Handwritten Notes Audit** (concepts, definitions, equations, errors, missing steps), **Material-to-Learning Conversion** (flashcards, concept maps, practice prompts, mock exam seed), and **Source-Grounded Q&A** citing real document sections.
+- **AHA Exam Simulator + Exam Intelligence Report** (`/exam`): Custom timed exams across MCQs, short-answer, long-answer, numerical, structured, and application questions with server-locked marking rubrics (`exam_answer_keys`), partial-credit AI grading, topic/difficulty charts, time-management analysis, and evidence-based readiness notes (clearly distinguished from official predicted grades).
+- **AHA Understanding Engine & Forgetting Radar 2.0** (`/understanding`): Learning Genome, Misconception DNA, plus Forgetting Radar 2.0 featuring a 14-day projected retention timeline, Daily Memory Missions, smart review scheduling, and prerequisite Knowledge Recovery.
+- **AHA Explain It Back 2.0** (`/explain`): Written, voice-recorded, step-by-step, and diagram-based explanations scored across 5 rubric dimensions (conceptual accuracy, logical reasoning, application, completeness, clarity) plus quoted unsupported assumptions and an Explanation Quality Timeline.
+- **AHA Knowledge Arena** (`/arena`): Weakness-targeted Daily Challenges, multi-stage Boss Battles connecting concepts, Subject Missions, verified-outcome streaks, and outcome-based Achievements.
+- **AHA AI Study Planner & What-If Simulator** (`/planner`, `/what-if`): Dynamic 7-day schedules that adapt to exam dates, missed tasks, and forgetting risk with manual editing, paired with a What-If Learning Simulator displaying explicit assumptions, baseline-vs-projected ranges, and uncertainty disclosures.
+- **AHA AI Teacher Hub** (`/teacher`): Classroom creation with shareable join codes, topic assignments, and an anonymized classroom intelligence dashboard (mastery distribution, misunderstood concepts, common misconception hotspots, class trend) enforcing strict database-level student privacy.
+- **AHA Insight Engine** (`/dashboard` & `/understanding`): Unified cross-platform intelligence layer connecting signals across sessions, exams, explanations, misconceptions, forgetting radar, and live tutor threads with traceable evidence and direct action links.
+- **ForgeHacks Judge Demo Sandbox** (`/demo`): Isolated client-side interactive sandbox transparently distinguishing pre-generated sample data from live AI execution, with zero access to real student accounts.
 
 ---
 

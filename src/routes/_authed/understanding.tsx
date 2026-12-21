@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowRight, Cpu, RefreshCw } from "lucide-react";
 import { useEffect } from "react";
 import PageHeader from "@/components/app/PageHeader";
+import InsightEnginePanel from "@/components/intelligence/InsightEnginePanel";
 import DnaPanel from "@/components/understanding/DnaPanel";
 import ExplainHistory from "@/components/understanding/ExplainHistory";
 import ForgettingPanel from "@/components/understanding/ForgettingPanel";
@@ -16,11 +17,12 @@ export const Route = createFileRoute("/_authed/understanding")({
 });
 
 const SECTIONS = [
+  { id: "insights", label: "Insight Engine" },
   { id: "genome", label: "Genome" },
   { id: "dna", label: "Misconception DNA" },
-  { id: "radar", label: "Forgetting radar" },
-  { id: "verified", label: "Verified mastery" },
-  { id: "explanations", label: "Explain it back" },
+  { id: "radar", label: "Forgetting Radar 2.0" },
+  { id: "verified", label: "Verified Mastery" },
+  { id: "explanations", label: "Explain It Back" },
 ] as const;
 
 function Counter({
@@ -47,7 +49,7 @@ function Counter({
 
 function UnderstandingPage() {
   useEffect(() => {
-    document.title = "Understanding engine · AHA";
+    document.title = "Understanding Engine · AHA";
   }, []);
 
   const query = useQuery({
@@ -63,13 +65,18 @@ function UnderstandingPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Understanding engine"
+        eyebrow="Understanding Engine"
         title="How you think, not just what you score"
-        description="Your misconceptions, the dimensions behind your performance, and what is likely to fade next. Everything here is built from your own answers."
+        description="Your cross-platform Insight Engine, Learning Genome, Misconception DNA, and Forgetting Radar 2.0 — built strictly from your recorded answers."
         actions={
-          <Link to="/explain" search={{}} className={btnPrimary}>
-            Explain it back <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/cognitive-twin" className={btnGhost}>
+              <Cpu className="h-3.5 w-3.5 text-primary" /> Cognitive Twin
+            </Link>
+            <Link to="/explain" search={{}} className={btnPrimary}>
+              Explain it back <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         }
       />
 
@@ -137,9 +144,12 @@ function UnderstandingPage() {
             ))}
           </nav>
 
+          <div id="insights">
+            <InsightEnginePanel insights={data.insights ?? []} />
+          </div>
           <GenomePanel genome={data.genome} history={data.history} />
           <DnaPanel patterns={data.patterns} counts={data.counts} />
-          <ForgettingPanel items={data.forgetting} />
+          <ForgettingPanel items={data.forgetting} missions={data.missions ?? []} />
           <VerifiedMastery verified={data.verified} />
           <ExplainHistory attempts={data.explanations} />
         </>

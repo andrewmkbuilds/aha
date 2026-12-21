@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -19,13 +20,21 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthedAnalyticsRouteImport } from './routes/_authed/analytics'
+import { Route as AuthedArenaRouteImport } from './routes/_authed/arena'
+import { Route as AuthedCognitiveTwinRouteImport } from './routes/_authed/cognitive-twin'
 import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
+import { Route as AuthedExamRouteImport } from './routes/_authed/exam'
 import { Route as AuthedExplainRouteImport } from './routes/_authed/explain'
 import { Route as AuthedKnowledgeMapRouteImport } from './routes/_authed/knowledge-map'
+import { Route as AuthedLabRouteImport } from './routes/_authed/lab'
 import { Route as AuthedLearnRouteImport } from './routes/_authed/learn'
+import { Route as AuthedPlannerRouteImport } from './routes/_authed/planner'
 import { Route as AuthedRevisionRouteImport } from './routes/_authed/revision'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as AuthedTeacherRouteImport } from './routes/_authed/teacher'
+import { Route as AuthedTutorRouteImport } from './routes/_authed/tutor'
 import { Route as AuthedUnderstandingRouteImport } from './routes/_authed/understanding'
+import { Route as AuthedWhatIfRouteImport } from './routes/_authed/what-if'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -77,9 +91,24 @@ const AuthedAnalyticsRoute = AuthedAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedArenaRoute = AuthedArenaRouteImport.update({
+  id: '/arena',
+  path: '/arena',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedCognitiveTwinRoute = AuthedCognitiveTwinRouteImport.update({
+  id: '/cognitive-twin',
+  path: '/cognitive-twin',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedDashboardRoute = AuthedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedExamRoute = AuthedExamRouteImport.update({
+  id: '/exam',
+  path: '/exam',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedExplainRoute = AuthedExplainRouteImport.update({
@@ -92,9 +121,19 @@ const AuthedKnowledgeMapRoute = AuthedKnowledgeMapRouteImport.update({
   path: '/knowledge-map',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedLabRoute = AuthedLabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedLearnRoute = AuthedLearnRouteImport.update({
   id: '/learn',
   path: '/learn',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedPlannerRoute = AuthedPlannerRouteImport.update({
+  id: '/planner',
+  path: '/planner',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedRevisionRoute = AuthedRevisionRouteImport.update({
@@ -107,9 +146,24 @@ const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedTeacherRoute = AuthedTeacherRouteImport.update({
+  id: '/teacher',
+  path: '/teacher',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedTutorRoute = AuthedTutorRouteImport.update({
+  id: '/tutor',
+  path: '/tutor',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedUnderstandingRoute = AuthedUnderstandingRouteImport.update({
   id: '/understanding',
   path: '/understanding',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedWhatIfRoute = AuthedWhatIfRouteImport.update({
+  id: '/what-if',
+  path: '/what-if',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -120,6 +174,7 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
@@ -128,17 +183,26 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/analytics': typeof AuthedAnalyticsRoute
+  '/arena': typeof AuthedArenaRoute
+  '/cognitive-twin': typeof AuthedCognitiveTwinRoute
   '/dashboard': typeof AuthedDashboardRoute
+  '/exam': typeof AuthedExamRoute
   '/explain': typeof AuthedExplainRoute
   '/knowledge-map': typeof AuthedKnowledgeMapRoute
+  '/lab': typeof AuthedLabRoute
   '/learn': typeof AuthedLearnRoute
+  '/planner': typeof AuthedPlannerRoute
   '/revision': typeof AuthedRevisionRoute
   '/settings': typeof AuthedSettingsRoute
+  '/teacher': typeof AuthedTeacherRoute
+  '/tutor': typeof AuthedTutorRoute
   '/understanding': typeof AuthedUnderstandingRoute
+  '/what-if': typeof AuthedWhatIfRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/demo': typeof DemoRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
@@ -147,19 +211,28 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/analytics': typeof AuthedAnalyticsRoute
+  '/arena': typeof AuthedArenaRoute
+  '/cognitive-twin': typeof AuthedCognitiveTwinRoute
   '/dashboard': typeof AuthedDashboardRoute
+  '/exam': typeof AuthedExamRoute
   '/explain': typeof AuthedExplainRoute
   '/knowledge-map': typeof AuthedKnowledgeMapRoute
+  '/lab': typeof AuthedLabRoute
   '/learn': typeof AuthedLearnRoute
+  '/planner': typeof AuthedPlannerRoute
   '/revision': typeof AuthedRevisionRoute
   '/settings': typeof AuthedSettingsRoute
+  '/teacher': typeof AuthedTeacherRoute
+  '/tutor': typeof AuthedTutorRoute
   '/understanding': typeof AuthedUnderstandingRoute
+  '/what-if': typeof AuthedWhatIfRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authed': typeof AuthedRouteWithChildren
+  '/demo': typeof DemoRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
@@ -168,19 +241,28 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/_authed/analytics': typeof AuthedAnalyticsRoute
+  '/_authed/arena': typeof AuthedArenaRoute
+  '/_authed/cognitive-twin': typeof AuthedCognitiveTwinRoute
   '/_authed/dashboard': typeof AuthedDashboardRoute
+  '/_authed/exam': typeof AuthedExamRoute
   '/_authed/explain': typeof AuthedExplainRoute
   '/_authed/knowledge-map': typeof AuthedKnowledgeMapRoute
+  '/_authed/lab': typeof AuthedLabRoute
   '/_authed/learn': typeof AuthedLearnRoute
+  '/_authed/planner': typeof AuthedPlannerRoute
   '/_authed/revision': typeof AuthedRevisionRoute
   '/_authed/settings': typeof AuthedSettingsRoute
+  '/_authed/teacher': typeof AuthedTeacherRoute
+  '/_authed/tutor': typeof AuthedTutorRoute
   '/_authed/understanding': typeof AuthedUnderstandingRoute
+  '/_authed/what-if': typeof AuthedWhatIfRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/demo'
     | '/forgot-password'
     | '/login'
     | '/onboarding'
@@ -189,17 +271,26 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/analytics'
+    | '/arena'
+    | '/cognitive-twin'
     | '/dashboard'
+    | '/exam'
     | '/explain'
     | '/knowledge-map'
+    | '/lab'
     | '/learn'
+    | '/planner'
     | '/revision'
     | '/settings'
+    | '/teacher'
+    | '/tutor'
     | '/understanding'
+    | '/what-if'
     | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/demo'
     | '/forgot-password'
     | '/login'
     | '/onboarding'
@@ -208,18 +299,27 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/analytics'
+    | '/arena'
+    | '/cognitive-twin'
     | '/dashboard'
+    | '/exam'
     | '/explain'
     | '/knowledge-map'
+    | '/lab'
     | '/learn'
+    | '/planner'
     | '/revision'
     | '/settings'
+    | '/teacher'
+    | '/tutor'
     | '/understanding'
+    | '/what-if'
     | '/auth/callback'
   id:
     | '__root__'
     | '/'
     | '/_authed'
+    | '/demo'
     | '/forgot-password'
     | '/login'
     | '/onboarding'
@@ -228,19 +328,28 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/_authed/analytics'
+    | '/_authed/arena'
+    | '/_authed/cognitive-twin'
     | '/_authed/dashboard'
+    | '/_authed/exam'
     | '/_authed/explain'
     | '/_authed/knowledge-map'
+    | '/_authed/lab'
     | '/_authed/learn'
+    | '/_authed/planner'
     | '/_authed/revision'
     | '/_authed/settings'
+    | '/_authed/teacher'
+    | '/_authed/tutor'
     | '/_authed/understanding'
+    | '/_authed/what-if'
     | '/auth/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthedRoute: typeof AuthedRouteWithChildren
+  DemoRoute: typeof DemoRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -265,6 +374,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -323,11 +439,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAnalyticsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/arena': {
+      id: '/_authed/arena'
+      path: '/arena'
+      fullPath: '/arena'
+      preLoaderRoute: typeof AuthedArenaRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/cognitive-twin': {
+      id: '/_authed/cognitive-twin'
+      path: '/cognitive-twin'
+      fullPath: '/cognitive-twin'
+      preLoaderRoute: typeof AuthedCognitiveTwinRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/dashboard': {
       id: '/_authed/dashboard'
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthedDashboardRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/exam': {
+      id: '/_authed/exam'
+      path: '/exam'
+      fullPath: '/exam'
+      preLoaderRoute: typeof AuthedExamRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/explain': {
@@ -344,11 +481,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedKnowledgeMapRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/lab': {
+      id: '/_authed/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof AuthedLabRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/learn': {
       id: '/_authed/learn'
       path: '/learn'
       fullPath: '/learn'
       preLoaderRoute: typeof AuthedLearnRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/planner': {
+      id: '/_authed/planner'
+      path: '/planner'
+      fullPath: '/planner'
+      preLoaderRoute: typeof AuthedPlannerRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/revision': {
@@ -365,11 +516,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSettingsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/teacher': {
+      id: '/_authed/teacher'
+      path: '/teacher'
+      fullPath: '/teacher'
+      preLoaderRoute: typeof AuthedTeacherRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/tutor': {
+      id: '/_authed/tutor'
+      path: '/tutor'
+      fullPath: '/tutor'
+      preLoaderRoute: typeof AuthedTutorRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/understanding': {
       id: '/_authed/understanding'
       path: '/understanding'
       fullPath: '/understanding'
       preLoaderRoute: typeof AuthedUnderstandingRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/what-if': {
+      id: '/_authed/what-if'
+      path: '/what-if'
+      fullPath: '/what-if'
+      preLoaderRoute: typeof AuthedWhatIfRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/auth/callback': {
@@ -384,24 +556,40 @@ declare module '@tanstack/react-router' {
 
 interface AuthedRouteChildren {
   AuthedAnalyticsRoute: typeof AuthedAnalyticsRoute
+  AuthedArenaRoute: typeof AuthedArenaRoute
+  AuthedCognitiveTwinRoute: typeof AuthedCognitiveTwinRoute
   AuthedDashboardRoute: typeof AuthedDashboardRoute
+  AuthedExamRoute: typeof AuthedExamRoute
   AuthedExplainRoute: typeof AuthedExplainRoute
   AuthedKnowledgeMapRoute: typeof AuthedKnowledgeMapRoute
+  AuthedLabRoute: typeof AuthedLabRoute
   AuthedLearnRoute: typeof AuthedLearnRoute
+  AuthedPlannerRoute: typeof AuthedPlannerRoute
   AuthedRevisionRoute: typeof AuthedRevisionRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
+  AuthedTeacherRoute: typeof AuthedTeacherRoute
+  AuthedTutorRoute: typeof AuthedTutorRoute
   AuthedUnderstandingRoute: typeof AuthedUnderstandingRoute
+  AuthedWhatIfRoute: typeof AuthedWhatIfRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedAnalyticsRoute: AuthedAnalyticsRoute,
+  AuthedArenaRoute: AuthedArenaRoute,
+  AuthedCognitiveTwinRoute: AuthedCognitiveTwinRoute,
   AuthedDashboardRoute: AuthedDashboardRoute,
+  AuthedExamRoute: AuthedExamRoute,
   AuthedExplainRoute: AuthedExplainRoute,
   AuthedKnowledgeMapRoute: AuthedKnowledgeMapRoute,
+  AuthedLabRoute: AuthedLabRoute,
   AuthedLearnRoute: AuthedLearnRoute,
+  AuthedPlannerRoute: AuthedPlannerRoute,
   AuthedRevisionRoute: AuthedRevisionRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
+  AuthedTeacherRoute: AuthedTeacherRoute,
+  AuthedTutorRoute: AuthedTutorRoute,
   AuthedUnderstandingRoute: AuthedUnderstandingRoute,
+  AuthedWhatIfRoute: AuthedWhatIfRoute,
 }
 
 const AuthedRouteWithChildren =
@@ -410,6 +598,7 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthedRoute: AuthedRouteWithChildren,
+  DemoRoute: DemoRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,

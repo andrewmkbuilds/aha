@@ -75,6 +75,16 @@ export default function SiteNav({ solid = false }: { solid?: boolean } = {}) {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <Link
+            to="/demo"
+            className={`hidden h-9 items-center whitespace-nowrap rounded-full border px-3 text-[13px] font-medium transition-colors md:inline-flex ${
+              solidLight
+                ? "border-primary/35 bg-primary/8 text-primary hover:bg-primary/15"
+                : "border-[#A78BFA]/35 bg-[#8B5CF6]/15 text-[#E9D5FF] hover:bg-[#8B5CF6]/25"
+            }`}
+          >
+            Judge Demo
+          </Link>
+          <Link
             to="/login"
             className={`hidden h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[13.5px] font-medium transition-colors sm:inline-flex ${
               solidLight ? "text-[#0A0A10] hover:bg-black/5" : "text-[#D8D6E4] hover:bg-white/10"
@@ -130,6 +140,15 @@ export default function SiteNav({ solid = false }: { solid?: boolean } = {}) {
                 {l.label}
               </Link>
             ))}
+            <Link
+              to="/demo"
+              onClick={() => setOpen(false)}
+              className={`py-2.5 text-sm font-medium ${
+                solidLight ? "text-primary" : "text-[#C4B5FD]"
+              }`}
+            >
+              Try Judge Demo
+            </Link>
             <Link
               to="/login"
               onClick={() => setOpen(false)}
