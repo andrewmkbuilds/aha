@@ -1326,7 +1326,7 @@ Deno.serve(async (req: Request) => {
           return jsonResponse(req, { material });
         } catch (error) {
           const message =
-            error instanceof AiServiceError && [422, 429, 503].includes(error.status)
+            error instanceof AiServiceError && [422, 429, 503, 504].includes(error.status)
               ? error.message
               : "We couldn't read that file. Try a PDF or a plain text file.";
           await db

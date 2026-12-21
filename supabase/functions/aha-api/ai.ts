@@ -2,12 +2,17 @@ import type { AttachedFile } from "./types.ts";
 
 export class AiServiceError extends Error {
   status: number;
-  constructor(message: string, status = 502) {
+  retryable: boolean;
+  constructor(message: string, status = 502, retryable = false) {
     super(message);
     this.name = "AiServiceError";
     this.status = status;
+    this.retryable = retryable;
   }
 }
+
+const AI_FETCH_TIMEOUT_MS = 50_000;
+const AI_RETRY_DELAY_MS = 1_200;
 
 interface ProviderConfig {
   provider: "gemini" | "openai" | "gateway";
@@ -105,15 +110,51 @@ function mapHttpError(status: number, bodyText: string): AiServiceError {
     return new AiServiceError(
       "AHA has reached its AI usage limit right now. Your work is saved — try again once capacity is restored.",
       503,
+      false,
     );
   }
   if (status === 429) {
-    return new AiServiceError("AHA is handling a lot of requests right now. Try again in a moment.", 429);
+    return new AiServiceError(
+      "AHA is handling a lot of requests right now. Try again in a moment.",
+      429,
+      false,
+    );
+  }
+  if (status === 503 || /UNAVAILABLE|overloaded|high demand/i.test(bodyText)) {
+    return new AiServiceError(
+      "AHA's AI model is experiencing temporary high demand. Your work is saved — try again in a moment.",
+      503,
+      true,
+    );
   }
   if (status === 401 || status === 403) {
-    return new AiServiceError("AHA could not authenticate with its AI provider.", 502);
+    return new AiServiceError("AHA could not authenticate with its AI provider.", 502, false);
   }
-  return new AiServiceError("The AI could not complete that step. Please try again.", 502);
+  return new AiServiceError("The AI could not complete that step. Please try again.", 502, status >= 500);
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit, config: ProviderConfig): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(AI_FETCH_TIMEOUT_MS) });
+  } catch (error) {
+    const isTimeout =
+      error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError");
+    console.error(
+      `[aha-api] AI fetch failed: provider=${config.provider} model=${config.model} timeout=${isTimeout} detail=${error instanceof Error ? error.message.slice(0, 120) : "unknown"}`,
+    );
+    if (isTimeout) {
+      throw new AiServiceError(
+        "The AI provider took too long to respond. Your work is saved — please try again.",
+        504,
+        true,
+      );
+    }
+    throw new AiServiceError(
+      "Could not reach the AI provider right now. Your work is saved — please try again.",
+      502,
+      true,
+    );
+  }
 }
 
 function parseJsonPayload(text: string): Record<string, unknown> {
@@ -171,17 +212,21 @@ async function callGemini(
   }
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`;
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": config.apiKey,
+  const response = await fetchWithTimeout(
+    endpoint,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": config.apiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts }],
+        generationConfig,
+      }),
     },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts }],
-      generationConfig,
-    }),
-  });
+    config,
+  );
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
@@ -242,30 +287,34 @@ async function callOpenAiCompatible(
     userContent.push({ type: "text", text: schemaInstruction });
   }
 
-  const response = await fetch(`${config.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${config.apiKey}`,
+  const response = await fetchWithTimeout(
+    `${config.baseUrl}/chat/completions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${config.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: config.model,
+        temperature: 0.3,
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are AHA, an evidence-first diagnostic learning engine for high school students. Always return strictly valid JSON matching the requested schema.",
+          },
+          {
+            role: "user",
+            content:
+              userContent.length === 1 && userContent[0].type === "text" ? userContent[0].text : userContent,
+          },
+        ],
+      }),
     },
-    body: JSON.stringify({
-      model: config.model,
-      temperature: 0.3,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are AHA, an evidence-first diagnostic learning engine for high school students. Always return strictly valid JSON matching the requested schema.",
-        },
-        {
-          role: "user",
-          content:
-            userContent.length === 1 && userContent[0].type === "text" ? userContent[0].text : userContent,
-        },
-      ],
-    }),
-  });
+    config,
+  );
 
   if (!response.ok) {
     const errText = await response.text().catch(() => "");
@@ -298,13 +347,14 @@ export async function invokeStructuredJSON(
           : await callOpenAiCompatible(config, prompt, schema, file);
       if (raw && typeof raw === "object") return raw;
     } catch (error) {
-      if (error instanceof AiServiceError && [429, 503].includes(error.status)) {
+      if (error instanceof AiServiceError && !error.retryable) {
         throw error;
       }
       if (attempt === 1) {
         if (error instanceof AiServiceError) throw error;
-        throw new AiServiceError("The AI could not complete that step. Please try again.", 502);
+        throw new AiServiceError("The AI could not complete that step. Please try again.", 502, false);
       }
+      await new Promise((resolve) => setTimeout(resolve, AI_RETRY_DELAY_MS));
       continue;
     }
   }
