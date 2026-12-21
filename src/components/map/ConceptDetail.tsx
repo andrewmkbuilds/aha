@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Clock, History, MessageSquare, X } from "lucide-react";
+import { ArrowRight, Clock, Compass, History, MessageSquare, X } from "lucide-react";
 import MasteryRing from "@/components/learn/MasteryRing";
 import StartConceptButton from "@/components/learn/StartConceptButton";
 import type { GraphPatternSummary } from "@/components/map/ConceptGraph";
@@ -149,6 +149,13 @@ export default function ConceptDetail({
 
       <div className="mt-5 flex flex-wrap gap-2">
         <StartConceptButton subject={concept.subject} concept={concept.name} label="Practise this" />
+        <Link
+          to="/explore"
+          search={{ subject: concept.subject, concept: concept.name }}
+          className={`${btnGhost} h-10`}
+        >
+          <Compass className="h-3.5 w-3.5 text-primary" /> Explore visually
+        </Link>
         <Link
           to="/explain"
           search={{ subject: concept.subject, concept: concept.name }}

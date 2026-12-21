@@ -1,8 +1,10 @@
-import { Calendar, Clock, GitBranch, Radar, Sparkles } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Calendar, Clock, Compass, GitBranch, Layers, Radar, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import StartConceptButton from "@/components/learn/StartConceptButton";
 import { FORGETTING } from "@/lib/aha";
+import { matchVisualTemplate } from "@/lib/visualEngine";
 import type { DailyMemoryMission, ForgettingItem, ForgettingStatus } from "@/types/database";
 
 const ORDER: ReadonlyArray<ForgettingStatus> = ["needs_review", "at_risk", "reinforce", "strong"];
@@ -16,6 +18,8 @@ export default function ForgettingPanel({
   missions?: DailyMemoryMission[];
 }) {
   const [filter, setFilter] = useState<"all" | ForgettingStatus>("all");
+  const [activeCardId, setActiveCardId] = useState<string | null>(null);
+  const [cardFlipped, setCardFlipped] = useState(false);
 
   const grouped = useMemo(() => {
     const map: Record<ForgettingStatus, number> = { strong: 0, reinforce: 0, at_risk: 0, needs_review: 0 };
@@ -82,6 +86,121 @@ export default function ForgettingPanel({
           );
         })}
       </div>
+
+      {/* Visual Memory Landscape & Interactive Visual Flashcards */}
+      {items.length > 0 && (
+        <div className="mt-5 grid gap-3 lg:grid-cols-[1.45fr_1fr]">
+          <div className="rounded-xl border border-border bg-[#0C0E18] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#22D3EE]">
+                Visual Memory Landscape · Click any concept orb
+              </p>
+              <span className="font-mono text-[9px] text-slate-400">Elevation = est. retention %</span>
+            </div>
+            <svg viewBox="0 0 460 155" className="mt-2 h-[150px] w-full" role="img" aria-label="Visual memory retention landscape">
+              {/* Horizon elevation terrain */}
+              <path d="M 0 135 Q 90 115, 190 92 T 370 52 L 460 36 L 460 155 L 0 155 Z" fill="rgba(139,92,246,0.12)" />
+              <path d="M 0 135 Q 90 115, 190 92 T 370 52 L 460 36" fill="none" stroke="rgba(139,92,246,0.45)" strokeWidth="2" />
+              <text x="12" y="147" fill="#FB7185" fontSize="8.5" fontFamily="monospace">RECOVERY VALLEY</text>
+              <text x="358" y="24" fill="#34D399" fontSize="8.5" fontFamily="monospace">HIGH GROUND</text>
+
+              {items.slice(0, 10).map((item, idx) => {
+                const ret = Math.max(8, Math.min(98, item.retention));
+                const x = 36 + (ret / 100) * 388;
+                const y = 132 - (ret / 100) * 92 + ((idx % 3) - 1) * 10;
+                const meta = FORGETTING[item.status] || FORGETTING.reinforce;
+                const selected = (activeCardId ?? items[0]?.id) === item.id;
+                return (
+                  <g
+                    key={item.id}
+                    className="cursor-pointer"
+                    onClick={() => {
+                      setActiveCardId(item.id);
+                      setCardFlipped(false);
+                    }}
+                  >
+                    {selected && <circle cx={x} cy={y} r="14" fill={meta.hex} opacity="0.22" />}
+                    <circle cx={x} cy={y} r={selected ? 8 : 6} fill={meta.hex} stroke="#F8FAFC" strokeWidth={selected ? 2 : 1} />
+                    {selected && (
+                      <text x={Math.min(390, Math.max(70, x))} y={y - 13} textAnchor="middle" fill="#F8FAFC" fontSize="9.5" fontWeight="600">
+                        {item.name} ({item.retention}%)
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          {(() => {
+            const cardItem = items.find((i) => i.id === activeCardId) ?? items[0];
+            if (!cardItem) return null;
+            const visualMatch = matchVisualTemplate(cardItem.subject, cardItem.name);
+            const weakPre = cardItem.weakPrerequisites?.[0];
+            return (
+              <div className="flex flex-col justify-between rounded-xl border border-primary/25 bg-background/70 p-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-primary">
+                      <Layers className="h-3 w-3" /> Visual Memory Flashcard
+                    </span>
+                    <span className="font-mono text-[10px] text-muted-foreground">{cardItem.retention}% est.</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCardFlipped((f) => !f)}
+                    className="mt-2.5 w-full rounded-xl border border-border bg-card p-3.5 text-left transition-colors hover:border-primary/50"
+                  >
+                    {!cardFlipped ? (
+                      <>
+                        <p className="font-mono text-[9px] uppercase text-muted-foreground">Front · Recall Cue (tap to flip)</p>
+                        <p className="mt-1 text-[14px] font-medium text-foreground">{cardItem.name}</p>
+                        <p className="mt-1 text-[11.5px] text-muted-foreground">
+                          {visualMatch
+                            ? visualMatch.miniChallenge.prompt
+                            : `Explain the core cause-and-effect behind ${cardItem.name} in 1 sentence.`}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-mono text-[9px] uppercase text-emerald-500">Back · Visual Anchor &amp; Recovery</p>
+                        <p className="mt-1 text-[12px] text-foreground">
+                          {visualMatch
+                            ? visualMatch.miniChallenge.explanation
+                            : cardItem.factors.slice(0, 2).join(" · ")}
+                        </p>
+                        {weakPre && (
+                          <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+                            Prerequisite Recovery: rebuild <strong>{weakPre.name}</strong> ({weakPre.mastery}%) first!
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCardFlipped((f) => !f)}
+                    className="text-[11px] font-medium text-primary hover:underline"
+                  >
+                    {cardFlipped ? "Show cue" : "Flip flashcard"}
+                  </button>
+                  {visualMatch && (
+                    <Link
+                      to="/explore"
+                      search={{ template: visualMatch.templateId }}
+                      className="inline-flex items-center gap-1 rounded-full border border-primary/35 bg-primary/10 px-2.5 py-1 text-[10.5px] font-medium text-primary hover:bg-primary hover:text-white"
+                    >
+                      <Compass className="h-3 w-3" /> Open visual model
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+      )}
 
       {/* Daily Memory Missions */}
       {missions.length > 0 && (

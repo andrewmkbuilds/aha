@@ -16,6 +16,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import PageHeader from "@/components/app/PageHeader";
+import VisualExamWorkbench from "@/components/visual/VisualExamWorkbench";
 import { DIFFICULTIES, SUBJECTS } from "@/lib/aha";
 import { btnGhost, btnPrimary } from "@/lib/ui";
 import { ahaApi } from "@/services/ahaApi";
@@ -79,6 +80,7 @@ function ExamSimulatorPage() {
   const exams = examsQ.data ?? [];
   const concepts = conceptsQ.data ?? [];
 
+  const [examMode, setExamMode] = useState<"standard" | "visual">("standard");
   const [subject, setSubject] = useState(search.subject || "Physics");
   const [topicsInput, setTopicsInput] = useState(search.topics || "Kinematics Equations, Projectile Motion");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
@@ -459,10 +461,35 @@ function ExamSimulatorPage() {
     <div className="space-y-5">
       <PageHeader
         eyebrow="AHA Exam Simulator"
-        title="Timed examinations with rubric-level intelligence"
-        description="Build custom practice exams across MCQs, numerical, structured, long-answer, and application problems — graded with partial marks and a full Exam Intelligence Report."
+        title="Timed examinations with visual & rubric intelligence"
+        description="Build custom timed practice exams with partial-credit rubric reports, or take an Interactive Visual Exam with live simulations, diagram labelling, and graph building."
+        actions={
+          <div className="inline-flex rounded-xl border border-border bg-card p-1">
+            <button
+              type="button"
+              onClick={() => setExamMode("standard")}
+              className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                examMode === "standard" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Custom Timed Exams
+            </button>
+            <button
+              type="button"
+              onClick={() => setExamMode("visual")}
+              className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                examMode === "visual" ? "bg-primary text-white" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Interactive Visual Exam
+            </button>
+          </div>
+        }
       />
 
+      {examMode === "visual" ? (
+        <VisualExamWorkbench />
+      ) : (
       <div className="grid gap-4 lg:grid-cols-[1.25fr_1fr]">
         <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-primary">
@@ -665,6 +692,7 @@ function ExamSimulatorPage() {
           </div>
         </section>
       </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { isDemoMode } from "@/lib/demoMode";
 import { demoStore } from "@/lib/demoStore";
 import { getSupabase } from "@/lib/supabase";
+import { matchVisualTemplate, type VisualFeedbackResult, type VisualLessonSpec } from "@/lib/visualEngine";
 import type {
   AgeBracket,
   ArenaRun,
@@ -63,6 +64,8 @@ const INTEL_ACTIONS = new Set([
   "analyzeMaterialLab",
   "convertMaterialKit",
   "askMaterialSource",
+  "generateVisualLesson",
+  "evaluateVisualActivity",
   "purgeV2Data",
 ]);
 
@@ -673,6 +676,92 @@ export const ahaApi = {
       assignments: ClassroomAssignment[];
       intelligence: ClassroomIntelligence;
     }>("getClassroomIntelligence", input);
+  },
+
+  /* ---------------- Visual Learning Engine ---------------- */
+
+  generateVisualLesson(input: { subject: string; concept: string; question?: string }) {
+    if (isDemoMode()) {
+      const hit = matchVisualTemplate(input.subject, `${input.concept} ${input.question || ""}`);
+      if (hit) return Promise.resolve({ spec: { ...hit, source: "sample" as const } });
+      const fallback: VisualLessonSpec = {
+        id: `demo-vis-${Date.now()}`,
+        templateId: "structured_visual",
+        category: "physics",
+        subject: input.subject || "Science",
+        concept: input.concept,
+        title: `[Demo Visual] ${input.concept}`,
+        format: "flowchart",
+        oneLineHook: "Step through the core mechanism interactively (sign in for custom Live AI visuals).",
+        modelNote: "Demo sandbox structured visual — sign in to generate custom live AI visual specifications.",
+        source: "sample",
+        hotspots: [],
+        flowSteps: [
+          { id: "d1", badge: "Input", title: "Initial Conditions", caption: `Identify what variables govern ${input.concept} before plugging in values.` },
+          { id: "d2", badge: "Mechanism", title: "Causal Interaction", caption: "Trace how changing one variable directly alters the linked outcome." },
+          { id: "d3", badge: "Verify", title: "Transfer Test", caption: "Predict an extreme or reversed case to confirm true understanding." },
+        ],
+        realWorldApps: [`Observed wherever ${input.concept} governs real physical or analytical systems.`],
+        guidedPrompts: ["Click each stage card in order, then answer the quick check."],
+        miniChallenge: {
+          prompt: `What is the best first step when analyzing ${input.concept} visually?`,
+          options: [
+            "Identify the active variables and causal links before memorizing formulas",
+            "Memorize a single worked number example",
+            "Ignore boundary conditions",
+          ],
+          correctIndex: 0,
+          explanation: "Visualizing causal links lets you transfer understanding to unfamiliar problems.",
+          hint: "Review Stage 1 on the interactive board.",
+        },
+      };
+      return Promise.resolve({ spec: fallback });
+    }
+    return callEdge<{ spec: VisualLessonSpec }>("generateVisualLesson", input).catch((err) => {
+      const hit = matchVisualTemplate(input.subject, `${input.concept} ${input.question || ""}`);
+      if (hit) return { spec: { ...hit, source: "sample" as const } };
+      throw err;
+    });
+  },
+
+  evaluateVisualActivity(input: {
+    activityType: "whiteboard_sketch" | "drag_drop" | "visual_exam";
+    subject: string;
+    concept: string;
+    studentNotes: string;
+    interactionSummary: string;
+    sketchDataUrl?: string;
+  }) {
+    if (isDemoMode()) {
+      const hasNotes = input.studentNotes.trim().length >= 18;
+      const fb: VisualFeedbackResult = {
+        score: hasNotes ? 86 : 68,
+        verdict: hasNotes ? "almost" : "needs_review",
+        headline: `[Demo Sample Feedback] Visual explanation evaluated for ${input.concept}.`,
+        shortTakeaway: hasNotes
+          ? "Strong visual model — tighten one causal arrow label to reach 100% transfer readiness."
+          : "Good start on the canvas! Add a crisp 1-sentence caption linking your visual arrows to the underlying cause.",
+        stepDiffs: [
+          {
+            stepLabel: "Canvas representation",
+            studentValue: input.interactionSummary,
+            correctValue: `Clear visual components + directional cause-effect for ${input.concept}`,
+            status: "correct",
+            note: "Sketching actively engages spatial memory much better than passive rereading.",
+          },
+          {
+            stepLabel: "Causal reasoning caption",
+            studentValue: input.studentNotes || "(no caption supplied)",
+            correctValue: "Explicit 'because' link explaining why changing an input shifts the output",
+            status: hasNotes ? "correct" : "missing",
+            note: "Sign in for live multimodal AI vision grading of your exact whiteboard strokes.",
+          },
+        ],
+        source: "sample",
+      };
+      return Promise.resolve({ feedback: fb });
+    }
+    return callEdge<{ feedback: VisualFeedbackResult }>("evaluateVisualActivity", input);
   },
 
   /* ---------------- Consent & Account Deletion ---------------- */

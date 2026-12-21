@@ -9,8 +9,10 @@ import PhaseStepper, { type LearnStepKey } from "@/components/learn/PhaseStepper
 import RebuildStep from "@/components/learn/RebuildStep";
 import SessionSummary from "@/components/learn/SessionSummary";
 import VerifyStep from "@/components/learn/VerifyStep";
+import VisualLessonRenderer from "@/components/visual/VisualLessonRenderer";
 import { difficultyLabel, styleLabel } from "@/lib/aha";
 import { btnGhost } from "@/lib/ui";
+import { matchVisualTemplate } from "@/lib/visualEngine";
 import { ahaApi } from "@/services/ahaApi";
 import type {
   Diagnosis,
@@ -50,6 +52,8 @@ export default function LearnWorkspace({
   const [error, setError] = useState("");
 
   const diagnostics = questions.filter((q) => q.phase === "diagnostic");
+  const matchedVisual = matchVisualTemplate(session.subject, `${session.concept} ${session.topic || ""}`);
+  const [showVisualCompanion, setShowVisualCompanion] = useState(true);
 
   function handleDiagnostics(result: { session: LearningSession; diagnosis: Diagnosis; lesson: Lesson }) {
     setSession(result.session);
@@ -174,12 +178,34 @@ export default function LearnWorkspace({
           )}
 
           {step === "rebuild" && (
-            <RebuildStep
-              lesson={lesson}
-              sessionId={session.id}
-              messages={session.tutor_messages || []}
-              onReady={() => void handleReady()}
-            />
+            <div className="space-y-4">
+              {matchedVisual && (
+                <section className="rounded-2xl border border-primary/25 bg-card p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-primary">
+                        Show First · Interactive Visual Companion
+                      </p>
+                      <p className="text-[13px] font-medium">{matchedVisual.title}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowVisualCompanion((v) => !v)}
+                      className="text-[11px] text-muted-foreground hover:text-foreground"
+                    >
+                      {showVisualCompanion ? "Collapse" : "Expand"}
+                    </button>
+                  </div>
+                  {showVisualCompanion && <VisualLessonRenderer spec={matchedVisual} compact />}
+                </section>
+              )}
+              <RebuildStep
+                lesson={lesson}
+                sessionId={session.id}
+                messages={session.tutor_messages || []}
+                onReady={() => void handleReady()}
+              />
+            </div>
           )}
 
           {step === "challenge" && (

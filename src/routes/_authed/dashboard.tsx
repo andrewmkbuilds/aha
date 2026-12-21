@@ -133,6 +133,48 @@ function DashboardPage() {
         loading={conceptsQ.isLoading || sessionsQ.isLoading}
       />
 
+      {/* AHA Visual Lab Quick-Launch Showcase */}
+      <section className="rounded-2xl border border-primary/25 bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-primary">
+              Visual-First Learning · Show First, Explain Second, Test Third
+            </p>
+            <p className="mt-0.5 text-[14px] font-medium">Jump straight into an interactive lab</p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <Link to="/visual-lab" search={{}} className="rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-[11.5px] font-medium text-primary hover:bg-primary hover:text-white">
+              All 6 Labs →
+            </Link>
+            <Link to="/whiteboard" className="rounded-full border border-border px-3 py-1 text-[11.5px] text-muted-foreground hover:border-primary/40 hover:text-foreground">
+              AI Whiteboard
+            </Link>
+          </div>
+        </div>
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {[
+            { template: "photosynthesis", label: "Photosynthesis Plant", subj: "Biology" },
+            { template: "human_heart", label: "Animated Human Heart", subj: "Biology" },
+            { template: "newtons_laws", label: "Newton's Laws & Gravity", subj: "Physics" },
+            { template: "electric_circuits", label: "Circuit Workbench", subj: "Physics" },
+            { template: "quadratic_explorer", label: "Quadratic Parabola Lab", subj: "Math" },
+            { template: "chemical_bonding", label: "Chemical Bonding", subj: "Chemistry" },
+            { template: "solar_system", label: "3D Solar System", subj: "Astronomy" },
+            { template: "sorting_algorithms", label: "Sorting Visualizer", subj: "CS" },
+          ].map((demo) => (
+            <Link
+              key={demo.template}
+              to="/visual-lab"
+              search={{ template: demo.template }}
+              className="shrink-0 rounded-xl border border-border bg-background/60 px-3 py-2 transition-colors hover:border-primary/50"
+            >
+              <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-primary">{demo.subj}</span>
+              <span className="text-[12px] font-medium text-foreground">{demo.label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* AHA 2.0 Adaptive Intelligence Suite Strip */}
       <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
         {SUITE_LINKS.map((item) => (

@@ -25,6 +25,7 @@ import { Route as AuthedCognitiveTwinRouteImport } from './routes/_authed/cognit
 import { Route as AuthedDashboardRouteImport } from './routes/_authed/dashboard'
 import { Route as AuthedExamRouteImport } from './routes/_authed/exam'
 import { Route as AuthedExplainRouteImport } from './routes/_authed/explain'
+import { Route as AuthedExploreRouteImport } from './routes/_authed/explore'
 import { Route as AuthedKnowledgeMapRouteImport } from './routes/_authed/knowledge-map'
 import { Route as AuthedLabRouteImport } from './routes/_authed/lab'
 import { Route as AuthedLearnRouteImport } from './routes/_authed/learn'
@@ -34,7 +35,9 @@ import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthedTeacherRouteImport } from './routes/_authed/teacher'
 import { Route as AuthedTutorRouteImport } from './routes/_authed/tutor'
 import { Route as AuthedUnderstandingRouteImport } from './routes/_authed/understanding'
+import { Route as AuthedVisualLabRouteImport } from './routes/_authed/visual-lab'
 import { Route as AuthedWhatIfRouteImport } from './routes/_authed/what-if'
+import { Route as AuthedWhiteboardRouteImport } from './routes/_authed/whiteboard'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 
 const IndexRoute = IndexRouteImport.update({
@@ -116,6 +119,11 @@ const AuthedExplainRoute = AuthedExplainRouteImport.update({
   path: '/explain',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedExploreRoute = AuthedExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedKnowledgeMapRoute = AuthedKnowledgeMapRouteImport.update({
   id: '/knowledge-map',
   path: '/knowledge-map',
@@ -161,9 +169,19 @@ const AuthedUnderstandingRoute = AuthedUnderstandingRouteImport.update({
   path: '/understanding',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedVisualLabRoute = AuthedVisualLabRouteImport.update({
+  id: '/visual-lab',
+  path: '/visual-lab',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedWhatIfRoute = AuthedWhatIfRouteImport.update({
   id: '/what-if',
   path: '/what-if',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedWhiteboardRoute = AuthedWhiteboardRouteImport.update({
+  id: '/whiteboard',
+  path: '/whiteboard',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -188,6 +206,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthedDashboardRoute
   '/exam': typeof AuthedExamRoute
   '/explain': typeof AuthedExplainRoute
+  '/explore': typeof AuthedExploreRoute
   '/knowledge-map': typeof AuthedKnowledgeMapRoute
   '/lab': typeof AuthedLabRoute
   '/learn': typeof AuthedLearnRoute
@@ -197,7 +216,9 @@ export interface FileRoutesByFullPath {
   '/teacher': typeof AuthedTeacherRoute
   '/tutor': typeof AuthedTutorRoute
   '/understanding': typeof AuthedUnderstandingRoute
+  '/visual-lab': typeof AuthedVisualLabRoute
   '/what-if': typeof AuthedWhatIfRoute
+  '/whiteboard': typeof AuthedWhiteboardRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesByTo {
@@ -216,6 +237,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthedDashboardRoute
   '/exam': typeof AuthedExamRoute
   '/explain': typeof AuthedExplainRoute
+  '/explore': typeof AuthedExploreRoute
   '/knowledge-map': typeof AuthedKnowledgeMapRoute
   '/lab': typeof AuthedLabRoute
   '/learn': typeof AuthedLearnRoute
@@ -225,7 +247,9 @@ export interface FileRoutesByTo {
   '/teacher': typeof AuthedTeacherRoute
   '/tutor': typeof AuthedTutorRoute
   '/understanding': typeof AuthedUnderstandingRoute
+  '/visual-lab': typeof AuthedVisualLabRoute
   '/what-if': typeof AuthedWhatIfRoute
+  '/whiteboard': typeof AuthedWhiteboardRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRoutesById {
@@ -246,6 +270,7 @@ export interface FileRoutesById {
   '/_authed/dashboard': typeof AuthedDashboardRoute
   '/_authed/exam': typeof AuthedExamRoute
   '/_authed/explain': typeof AuthedExplainRoute
+  '/_authed/explore': typeof AuthedExploreRoute
   '/_authed/knowledge-map': typeof AuthedKnowledgeMapRoute
   '/_authed/lab': typeof AuthedLabRoute
   '/_authed/learn': typeof AuthedLearnRoute
@@ -255,7 +280,9 @@ export interface FileRoutesById {
   '/_authed/teacher': typeof AuthedTeacherRoute
   '/_authed/tutor': typeof AuthedTutorRoute
   '/_authed/understanding': typeof AuthedUnderstandingRoute
+  '/_authed/visual-lab': typeof AuthedVisualLabRoute
   '/_authed/what-if': typeof AuthedWhatIfRoute
+  '/_authed/whiteboard': typeof AuthedWhiteboardRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
 export interface FileRouteTypes {
@@ -276,6 +303,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/exam'
     | '/explain'
+    | '/explore'
     | '/knowledge-map'
     | '/lab'
     | '/learn'
@@ -285,7 +313,9 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/tutor'
     | '/understanding'
+    | '/visual-lab'
     | '/what-if'
+    | '/whiteboard'
     | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -304,6 +334,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/exam'
     | '/explain'
+    | '/explore'
     | '/knowledge-map'
     | '/lab'
     | '/learn'
@@ -313,7 +344,9 @@ export interface FileRouteTypes {
     | '/teacher'
     | '/tutor'
     | '/understanding'
+    | '/visual-lab'
     | '/what-if'
+    | '/whiteboard'
     | '/auth/callback'
   id:
     | '__root__'
@@ -333,6 +366,7 @@ export interface FileRouteTypes {
     | '/_authed/dashboard'
     | '/_authed/exam'
     | '/_authed/explain'
+    | '/_authed/explore'
     | '/_authed/knowledge-map'
     | '/_authed/lab'
     | '/_authed/learn'
@@ -342,7 +376,9 @@ export interface FileRouteTypes {
     | '/_authed/teacher'
     | '/_authed/tutor'
     | '/_authed/understanding'
+    | '/_authed/visual-lab'
     | '/_authed/what-if'
+    | '/_authed/whiteboard'
     | '/auth/callback'
   fileRoutesById: FileRoutesById
 }
@@ -474,6 +510,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedExplainRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/explore': {
+      id: '/_authed/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof AuthedExploreRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/knowledge-map': {
       id: '/_authed/knowledge-map'
       path: '/knowledge-map'
@@ -537,11 +580,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedUnderstandingRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/visual-lab': {
+      id: '/_authed/visual-lab'
+      path: '/visual-lab'
+      fullPath: '/visual-lab'
+      preLoaderRoute: typeof AuthedVisualLabRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/what-if': {
       id: '/_authed/what-if'
       path: '/what-if'
       fullPath: '/what-if'
       preLoaderRoute: typeof AuthedWhatIfRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/whiteboard': {
+      id: '/_authed/whiteboard'
+      path: '/whiteboard'
+      fullPath: '/whiteboard'
+      preLoaderRoute: typeof AuthedWhiteboardRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/auth/callback': {
@@ -561,6 +618,7 @@ interface AuthedRouteChildren {
   AuthedDashboardRoute: typeof AuthedDashboardRoute
   AuthedExamRoute: typeof AuthedExamRoute
   AuthedExplainRoute: typeof AuthedExplainRoute
+  AuthedExploreRoute: typeof AuthedExploreRoute
   AuthedKnowledgeMapRoute: typeof AuthedKnowledgeMapRoute
   AuthedLabRoute: typeof AuthedLabRoute
   AuthedLearnRoute: typeof AuthedLearnRoute
@@ -570,7 +628,9 @@ interface AuthedRouteChildren {
   AuthedTeacherRoute: typeof AuthedTeacherRoute
   AuthedTutorRoute: typeof AuthedTutorRoute
   AuthedUnderstandingRoute: typeof AuthedUnderstandingRoute
+  AuthedVisualLabRoute: typeof AuthedVisualLabRoute
   AuthedWhatIfRoute: typeof AuthedWhatIfRoute
+  AuthedWhiteboardRoute: typeof AuthedWhiteboardRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
@@ -580,6 +640,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedDashboardRoute: AuthedDashboardRoute,
   AuthedExamRoute: AuthedExamRoute,
   AuthedExplainRoute: AuthedExplainRoute,
+  AuthedExploreRoute: AuthedExploreRoute,
   AuthedKnowledgeMapRoute: AuthedKnowledgeMapRoute,
   AuthedLabRoute: AuthedLabRoute,
   AuthedLearnRoute: AuthedLearnRoute,
@@ -589,7 +650,9 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedTeacherRoute: AuthedTeacherRoute,
   AuthedTutorRoute: AuthedTutorRoute,
   AuthedUnderstandingRoute: AuthedUnderstandingRoute,
+  AuthedVisualLabRoute: AuthedVisualLabRoute,
   AuthedWhatIfRoute: AuthedWhatIfRoute,
+  AuthedWhiteboardRoute: AuthedWhiteboardRoute,
 }
 
 const AuthedRouteWithChildren =

@@ -1,11 +1,13 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Atom,
   BookOpen,
   Brain,
   CalendarClock,
   ChartLine,
   ClipboardCheck,
+  Compass,
   Cpu,
   FlaskConical,
   GitBranch,
@@ -17,6 +19,7 @@ import {
   Mic,
   Moon,
   Network,
+  PenTool,
   Repeat,
   Settings,
   Sparkles,
@@ -44,6 +47,14 @@ interface NavGroup {
 }
 
 const NAV_GROUPS: NavGroup[] = [
+  {
+    title: "Visual Learning",
+    items: [
+      { to: "/visual-lab", label: "Visual Lab", icon: Atom },
+      { to: "/explore", label: "Concept Explorer", icon: Compass },
+      { to: "/whiteboard", label: "AI Whiteboard", icon: PenTool },
+    ],
+  },
   {
     title: "Core",
     items: [
@@ -83,10 +94,13 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 const DEMO_SHORTCUTS = [
+  { to: "/visual-lab", label: "Visual Lab" },
+  { to: "/explore", label: "Concept Explorer" },
+  { to: "/whiteboard", label: "AI Whiteboard" },
   { to: "/knowledge-map", label: "Neural Map" },
   { to: "/cognitive-twin", label: "Cognitive Twin" },
   { to: "/tutor", label: "Live Tutor" },
-  { to: "/lab", label: "Learning Lab" },
+  { to: "/lab", label: "Multimodal Lab" },
   { to: "/exam", label: "Exam Sim" },
   { to: "/arena", label: "Arena" },
   { to: "/what-if", label: "What-If" },

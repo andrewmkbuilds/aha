@@ -15,8 +15,10 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import PageHeader from "@/components/app/PageHeader";
+import VisualLessonRenderer from "@/components/visual/VisualLessonRenderer";
 import { SUBJECTS } from "@/lib/aha";
 import { btnGhost, btnPrimary } from "@/lib/ui";
+import { matchVisualTemplate, type VisualLessonSpec } from "@/lib/visualEngine";
 import { useVoiceLearning } from "@/lib/voice";
 import { ahaApi } from "@/services/ahaApi";
 import { ahaDb } from "@/services/ahaDb";
@@ -86,6 +88,10 @@ function LiveTutorPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [voiceOutput, setVoiceOutput] = useState(false);
+  const [visualSpec, setVisualSpec] = useState<VisualLessonSpec | null>(() =>
+    matchVisualTemplate(search.subject, search.concept),
+  );
+  const [showVisual, setShowVisual] = useState(true);
 
   const voice = useVoiceLearning((chunk) => {
     setInput((prev) => (prev ? `${prev} ${chunk}` : chunk));
@@ -99,6 +105,7 @@ function LiveTutorPage() {
       setConcept(first.concept);
       setMode(first.mode);
       setMaterialId(first.material_id || "");
+      setVisualSpec(matchVisualTemplate(first.subject, first.concept));
     }
   }, [threads, activeThread, search.concept]);
 
@@ -108,13 +115,21 @@ function LiveTutorPage() {
     setError("");
   }
 
-  async function send(overrideText?: string) {
+  async function send(overrideText?: string, overrideSubject?: string, overrideConcept?: string) {
     const text = (overrideText ?? input).trim();
     if (!text || busy) return;
-    const targetConcept = activeThread?.concept || concept.trim();
+    const targetSubj = overrideSubject || activeThread?.subject || subject;
+    const targetConcept = overrideConcept || activeThread?.concept || concept.trim();
     if (!targetConcept) {
       setError("Enter a concept you want to work through first.");
       return;
+    }
+    if (overrideSubject) setSubject(overrideSubject);
+    if (overrideConcept) setConcept(overrideConcept);
+    const matchedVisual = matchVisualTemplate(targetSubj, `${targetConcept} ${text}`);
+    if (matchedVisual) {
+      setVisualSpec(matchedVisual);
+      setShowVisual(true);
     }
     if (voice.listening) voice.stopListening();
     setBusy(true);
@@ -122,8 +137,8 @@ function LiveTutorPage() {
     setInput("");
     try {
       const res = await ahaApi.liveTutorTurn({
-        threadId: activeThread?.id,
-        subject: activeThread?.subject || subject,
+        threadId: overrideConcept ? undefined : activeThread?.id,
+        subject: targetSubj,
         concept: targetConcept,
         mode,
         materialId: materialId || null,
@@ -219,6 +234,7 @@ function LiveTutorPage() {
                       setConcept(t.concept);
                       setMode(t.mode);
                       setMaterialId(t.material_id || "");
+                      setVisualSpec(matchVisualTemplate(t.subject, t.concept));
                     }}
                     className={`w-full rounded-xl border px-3 py-2 text-left transition-colors ${
                       activeThread?.id === t.id
@@ -295,6 +311,50 @@ function LiveTutorPage() {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Visual-First AI Explanation Stage (Show First · Explain Second · Test Third) */}
+          <div className="border-b border-border bg-primary/[0.03] px-4 py-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-primary">
+                  Visual Tutor Triggers:
+                </span>
+                {[
+                  { label: "Electric motor", subj: "Physics", conc: "Electric Motor", q: "How does an electric motor work?" },
+                  { label: "Photosynthesis", subj: "Biology", conc: "Photosynthesis", q: "Show me how photosynthesis produces glucose and oxygen" },
+                  { label: "Human heart", subj: "Biology", conc: "Human Heart", q: "Walk me through how the four heart chambers pump blood" },
+                  { label: "Quadratics", subj: "Mathematics", conc: "Quadratic Equations", q: "Show me how a, b, and c transform a quadratic graph" },
+                ].map((vp) => (
+                  <button
+                    key={vp.label}
+                    type="button"
+                    onClick={() => {
+                      setActiveThread(null);
+                      void send(vp.q, vp.subj, vp.conc);
+                    }}
+                    className="rounded-full border border-primary/30 bg-background px-2.5 py-0.5 text-[10.5px] font-medium text-primary transition-colors hover:bg-primary hover:text-white"
+                  >
+                    {vp.label}
+                  </button>
+                ))}
+              </div>
+              {visualSpec && (
+                <button
+                  type="button"
+                  onClick={() => setShowVisual((s) => !s)}
+                  className="text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                >
+                  {showVisual ? "Hide visual stage" : "Show interactive visual"}
+                </button>
+              )}
+            </div>
+
+            {visualSpec && showVisual && (
+              <div className="rounded-2xl border border-border bg-card p-3.5">
+                <VisualLessonRenderer key={visualSpec.id} spec={visualSpec} compact />
+              </div>
+            )}
           </div>
 
           {/* Conversation Stream */}

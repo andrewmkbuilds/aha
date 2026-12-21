@@ -2,8 +2,10 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
+  Atom,
   CalendarClock,
   ClipboardCheck,
+  Compass,
   Cpu,
   FlaskConical,
   GitBranch,
@@ -12,6 +14,7 @@ import {
   LayoutDashboard,
   Mic,
   Network,
+  PenTool,
   ShieldCheck,
   Sparkles,
   Swords,
@@ -26,6 +29,24 @@ export const Route = createFileRoute("/demo")({
 });
 
 const HIGHLIGHTS = [
+  {
+    to: "/visual-lab",
+    title: "AHA Visual Lab (6 Labs · 8 Flagship Demos)",
+    desc: "Interactive Photosynthesis, Human Heart, Newton's Laws, Circuits, Quadratics, Bonding, 3D Solar System, Sorting & Drag-Drop-Build.",
+    icon: Atom,
+  },
+  {
+    to: "/explore",
+    title: "Concept Explorer & 6-Stage Visual Path",
+    desc: "Discover → Explore → Experiment → Understand → Apply → Master with interactive visual models first.",
+    icon: Compass,
+  },
+  {
+    to: "/whiteboard",
+    title: "AI Visual Whiteboard & Sketch Review",
+    desc: "Clickable step-by-step proofs & diagrams paired with a freehand drawing canvas and visual AI feedback.",
+    icon: PenTool,
+  },
   {
     to: "/dashboard",
     title: "Student Dashboard + Insight Engine",
@@ -139,11 +160,14 @@ function JudgeDemoPage() {
           </p>
 
           <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" onClick={() => enterDemo("/dashboard")} className={`${btnPrimary} h-11 px-6`}>
-              Launch Interactive Demo Workspace <ArrowRight className="h-4 w-4" />
+            <button type="button" onClick={() => enterDemo("/visual-lab")} className={`${btnPrimary} h-11 px-6`}>
+              Open AHA Visual Lab (8 Interactive Demos) <ArrowRight className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={() => enterDemo("/dashboard")} className={`${btnGhost} h-11 px-5`}>
+              Launch Student Dashboard
             </button>
             <button type="button" onClick={() => enterDemo("/knowledge-map")} className={`${btnGhost} h-11 px-5`}>
-              Jump straight to Neural Map
+              Jump to Neural Map
             </button>
           </div>
 

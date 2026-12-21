@@ -8,8 +8,12 @@ AHA! 2.0 is an Adaptive Intelligence & Personal Learning System built for ForgeH
 
 ---
 
-## Product Capabilities (AHA 1.0 + 2.0)
+## Product Capabilities (AHA 1.0 + 2.0 + Visual Learning Revolution)
 
+- **AHA Visual Lab & Drag-Drop-Build Studio** (`/visual-lab`): Visual-first interactive laboratories across **Physics** (Newton's Laws, Friction & Planetary Gravity, Series/Parallel Circuits, Animated DC Motor, Waves & Snell's Law Optics), **Chemistry** (Atom Builder & Periodic Table, Chemical Bonding `H₂O`/`NaCl`/`CO₂`/`CH₄`, Particle Kinetics & Equation Balancer), **Biology** (Photosynthesis Plant, Animated 4-Chamber Human Heart, DNA Replication Fork), **Mathematics** (Quadratic Parabola Lab, Unit Circle & Live Sine Wave, Monte Carlo Probability & Fractions), **Geography & Space** (Three.js 3D / 2D Solar System, Water Cycle & Tectonic Plates), and **Computer Science** (Sorting Algorithm Visualizer, Logic Gates & 8-Bit Binary), plus a 6-subject **Drag, Drop & Build** workbench.
+- **Interactive Concept Explorer & 6-Stage Visual Path** (`/explore`): Guides learners through `Discover → Explore → Experiment → Understand → Apply → Master` (`Show First · Explain Second · Test Third`) using validated structured visual specs (never executing raw AI HTML/JS).
+- **AI Visual Whiteboard** (`/whiteboard`): Dual-layer board combining clickable AI step-by-step proofs/flowcharts/diagrams with a freehand HTML5 sketch canvas and visual AI sketch review (`VisualFeedbackCard` with side-by-side step comparisons).
+- **Visual-First Upgrades Across AHA**: Live AI Tutor inline visual explanations (`/tutor`), Interactive Visual Exam mode with inclined-plane manipulation, diagram labelling & curve construction (`/exam`), Visual Memory Landscape & interactive flashcards (`/understanding`), Knowledge Map "Explore visually" launch (`/knowledge-map`), and Visual-First Companion during Rebuild (`/learn`).
 - **Six-Stage Learning Loop** (`/learn`): Diagnose → Identify Misconceptions → Rebuild Understanding → Adaptive Challenge → Unseen Transfer Verification → Track Mastery (mastery is strictly locked behind verified transfer).
 - **AHA Neural Map + AI Knowledge Gap Discovery** (`/knowledge-map`): Interactive zoomable/pannable multi-subject Knowledge Universe with 7 distinct node states (Mastered, Partially understood, Currently learning, Weak, Misconception detected, At risk of forgetting, Unexplored / Gap), animated prerequisite & cross-subject bridges, historical session inspection, and evidence-backed AI discovery of unseen knowledge gaps.
 - **AHA Cognitive Twin** (`/cognitive-twin`): Evidence-based thinking profile separating deterministic observed metrics (response pacing, fast-miss rushing signals, diagnostic→transfer gap, hint reliance, difficulty progression, explanation trend) from AI working hypotheses — strictly non-clinical (never claims intelligence or psychological diagnoses).
@@ -33,7 +37,7 @@ AHA! 2.0 is an Adaptive Intelligence & Personal Learning System built for ForgeH
 | **Frontend** | React 19, TypeScript (strict mode), Vite 8, TanStack Router, TanStack Query |
 | **Styling & Motion** | Tailwind CSS, Radix UI primitives, Framer Motion, Lucide React, Recharts, Three.js (hero scene), Sonner |
 | **Backend & Database** | Supabase (PostgreSQL 17, Row Level Security, Supabase Auth, Private Supabase Storage) |
-| **Serverless API & AI** | Supabase Edge Function (`supabase/functions/aha-api`) running on Deno, supporting Google Gemini (`GEMINI_API_KEY`), OpenAI (`OPENAI_API_KEY`), or Vercel AI Gateway (`AI_GATEWAY_API_KEY`) strictly server-side |
+| **Serverless API & AI** | Three modular Supabase Edge Functions (`aha-api`, `aha-intel`, `aha-studio`) running on Deno, supporting Google Gemini (`GEMINI_API_KEY`), OpenAI (`OPENAI_API_KEY`), or Vercel AI Gateway (`AI_GATEWAY_API_KEY`) strictly server-side |
 | **Hosting** | Vercel (static SPA with SPA rewrite and security headers in `vercel.json`) |
 | **Code Quality** | TypeScript (`tsc --noEmit`), ESLint 9 (`typescript-eslint`), Prettier |
 

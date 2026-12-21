@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient, type User } from "@supabase/supabase
 import { z } from "zod";
 import { AiServiceError, invokeStructuredJSON } from "./ai.ts";
 import { corsHeaders, jsonResponse } from "./cors.ts";
+import type { AttachedFile } from "./types.ts";
 
 class HttpError extends Error {
   status: number;
@@ -931,6 +932,104 @@ Identify: content_kind, diagram (has_diagram, summary, labeled_components, relat
           required: ["answer", "covered_in_source", "citations", "follow_up_question"],
         };
         return jsonResponse(req, await invokeStructuredJSON(prompt, schema));
+      }
+
+      case "generateVisualLesson": {
+        const schemaIn = z.object({
+          subject: z.string().min(1).max(80),
+          concept: z.string().min(2).max(160),
+          question: z.string().max(400).optional(),
+        });
+        const data = schemaIn.parse(rawData);
+        const prompt = `You are AHA's Visual Learning Engine ("SHOW FIRST. EXPLAIN SECOND. TEST THIRD.").
+For a ${grade} student asking about ${data.subject} / "${data.concept}"${data.question ? ` ("${data.question}")` : ""}:
+Choose the BEST visual representation. NEVER output HTML or JavaScript.
+If the topic fits one of these built-in interactive simulations, set templateId to it:
+photosynthesis, human_heart, dna_replication, newtons_laws, electric_circuits, electric_motor, waves_optics, atom_builder, chemical_bonding, states_equations, quadratic_explorer, trig_unit_circle, probability_fractions, solar_system, water_cycle, sorting_algorithms, logic_gates.
+Otherwise set templateId to "structured_visual" and provide 3-5 interactive flowSteps or stepProof steps with short, punchy visual captions (NO long paragraphs).
+Return JSON only.`;
+        const schema = {
+          type: "object",
+          properties: {
+            templateId: { type: "string" },
+            category: { type: "string", enum: ["physics", "chemistry", "biology", "mathematics", "geography", "computer_science"] },
+            format: { type: "string", enum: ["simulation", "diagram", "3d_model", "builder", "algorithm", "graph", "flowchart", "timeline", "comparison"] },
+            title: { type: "string" },
+            oneLineHook: { type: "string" },
+            modelNote: { type: "string" },
+            hotspots: { type: "array", items: { type: "object", properties: { id: { type: "string" }, label: { type: "string" }, shortNote: { type: "string" } }, required: ["id", "label", "shortNote"] } },
+            flowSteps: { type: "array", items: { type: "object", properties: { id: { type: "string" }, title: { type: "string" }, caption: { type: "string" }, badge: { type: "string" } }, required: ["id", "title", "caption"] } },
+            stepProof: { type: "array", items: { type: "object", properties: { step: { type: "number" }, label: { type: "string" }, expression: { type: "string" }, why: { type: "string" } }, required: ["step", "label", "expression", "why"] } },
+            realWorldApps: { type: "array", items: { type: "string" } },
+            guidedPrompts: { type: "array", items: { type: "string" } },
+            miniChallenge: {
+              type: "object",
+              properties: {
+                prompt: { type: "string" },
+                options: { type: "array", items: { type: "string" } },
+                correctIndex: { type: "number" },
+                explanation: { type: "string" },
+                hint: { type: "string" },
+              },
+              required: ["prompt", "options", "correctIndex", "explanation", "hint"],
+            },
+          },
+          required: ["templateId", "category", "format", "title", "oneLineHook", "modelNote", "hotspots", "miniChallenge"],
+        };
+        const rawSpec = await invokeStructuredJSON(prompt, schema);
+        return jsonResponse(req, {
+          spec: { ...rawSpec, subject: data.subject, concept: data.concept, source: "live_ai" },
+        });
+      }
+
+      case "evaluateVisualActivity": {
+        const schemaIn = z.object({
+          activityType: z.enum(["whiteboard_sketch", "drag_drop", "visual_exam"]),
+          subject: z.string().min(1).max(80),
+          concept: z.string().min(1).max(160),
+          studentNotes: z.string().max(1500),
+          interactionSummary: z.string().max(1500),
+          sketchDataUrl: z.string().max(650000).optional(),
+        });
+        const data = schemaIn.parse(rawData);
+        let filePayload: AttachedFile | undefined;
+        if (data.sketchDataUrl && data.sketchDataUrl.startsWith("data:image/png;base64,")) {
+          const b64 = data.sketchDataUrl.slice("data:image/png;base64,".length);
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          filePayload = { mimeType: "image/png", bytes, fileName: "whiteboard-sketch.png" };
+        }
+        const prompt = `Evaluate this ${grade} student's interactive visual activity (${data.activityType}) on ${data.subject} / "${data.concept}".
+Interaction summary: ${data.interactionSummary}
+Student reasoning/caption: "${data.studentNotes}"
+Return concise visual AI feedback (NO long paragraphs): score (0-100), verdict (mastered|almost|misconception|needs_review), headline, shortTakeaway, and 2-3 stepDiffs comparing studentValue vs correctValue with status (correct|error|missing) and a crisp 1-sentence note. Return JSON only.`;
+        const schema = {
+          type: "object",
+          properties: {
+            score: { type: "number" },
+            verdict: { type: "string", enum: ["mastered", "almost", "misconception", "needs_review"] },
+            headline: { type: "string" },
+            shortTakeaway: { type: "string" },
+            stepDiffs: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  stepLabel: { type: "string" },
+                  studentValue: { type: "string" },
+                  correctValue: { type: "string" },
+                  status: { type: "string", enum: ["correct", "error", "missing"] },
+                  note: { type: "string" },
+                },
+                required: ["stepLabel", "studentValue", "correctValue", "status", "note"],
+              },
+            },
+          },
+          required: ["score", "verdict", "headline", "shortTakeaway", "stepDiffs"],
+        };
+        const evaluated = await invokeStructuredJSON(prompt, schema, filePayload);
+        return jsonResponse(req, { feedback: { ...evaluated, source: "live_ai" } });
       }
 
       case "purgeV2Data": {
