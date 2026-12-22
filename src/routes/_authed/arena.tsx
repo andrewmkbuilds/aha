@@ -135,7 +135,9 @@ function KnowledgeArenaPage() {
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
                 {activeRun.run_type.replace(/_/g, " ")} · {activeRun.subject} · {activeRun.difficulty}
               </span>
-              <h2 className="mt-1 text-[18px] font-medium">{activeRun.title}</h2>
+              <h2 className="mt-1 text-[17px] font-medium leading-[1.25] tracking-[-0.02em] sm:text-[19px]">
+                {activeRun.title}
+              </h2>
             </div>
             <div className="flex items-center gap-2">
               <span className="rounded-full border border-border px-3 py-1 font-mono text-[11px] tnum">

@@ -112,7 +112,7 @@ function NavItems({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
     <nav className="space-y-4" aria-label="Workspace navigation">
       {NAV_GROUPS.map((group) => (
         <div key={group.title}>
-          <p className="mb-1.5 px-3 font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground/80">
+          <p className="mb-1 px-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground/80">
             {group.title}
           </p>
           <div className="flex flex-col gap-0.5">
@@ -330,7 +330,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         )}
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">{children}</div>
+        <div className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8">{children}</div>
       </main>
     </div>
   );

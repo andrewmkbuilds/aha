@@ -1,6 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Check, FileText, Loader2, LogOut, Moon, ShieldCheck, Sun, Trash2, UserX } from "lucide-react";
+import {
+  Check,
+  Compass,
+  FileText,
+  Loader2,
+  LogOut,
+  Moon,
+  ShieldCheck,
+  Sun,
+  Trash2,
+  UserX,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import PageHeader from "@/components/app/PageHeader";
@@ -17,9 +28,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { GRADES, STYLES, SUBJECTS, formatDate } from "@/lib/aha";
 import { useAuth } from "@/lib/AuthContext";
+import { clearOnboardingDraft } from "@/lib/onboardingDraft";
 import { getSupabase } from "@/lib/supabase";
 import { useTheme } from "@/lib/theme";
-import { btnGhost, btnPrimary } from "@/lib/ui";
+import { btnGhost, btnPrimary, typeCardTitle } from "@/lib/ui";
 import { ApiError, ahaApi } from "@/services/ahaApi";
 import { ahaDb } from "@/services/ahaDb";
 import type { ExplanationStyle, UploadedMaterial } from "@/types/database";
@@ -99,6 +111,7 @@ function SettingsPage() {
     setWiping(true);
     try {
       await ahaApi.deleteAllUserData();
+      clearOnboardingDraft(user?.id);
       queryClient.clear();
       toast.success("Your AHA learning data was deleted");
       await logout();
@@ -113,6 +126,7 @@ function SettingsPage() {
     setDeletingAccount(true);
     try {
       await ahaApi.deleteAccount();
+      clearOnboardingDraft(user?.id);
       queryClient.clear();
       toast.success("Your AHA account was permanently deleted");
       await logout();
@@ -142,7 +156,7 @@ function SettingsPage() {
       />
 
       <section className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-[14.5px] font-medium">Profile</h2>
+        <h2 className={typeCardTitle}>Profile</h2>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
@@ -247,9 +261,9 @@ function SettingsPage() {
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-[14.5px] font-medium">Appearance</h2>
+        <h2 className={typeCardTitle}>Appearance</h2>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[12px] text-muted-foreground">
+          <p className="text-[12.5px] text-muted-foreground">
             Currently using {theme === "dark" ? "dark" : "light"} mode.
           </p>
           <button type="button" onClick={toggle} className={`${btnGhost} h-9 text-[12.5px]`}>
@@ -260,8 +274,23 @@ function SettingsPage() {
       </section>
 
       <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className={typeCardTitle}>Onboarding walkthrough</h2>
+            <p className="mt-1 text-[12.5px] text-muted-foreground">
+              Revisit the 6-step product tour and quick concept check anytime without resetting your progress.
+            </p>
+          </div>
+          <Link to="/onboarding" search={{ replay: true }} className={`${btnGhost} h-9 text-[12.5px]`}>
+            <Compass className="h-3.5 w-3.5 text-primary" />
+            Replay onboarding walkthrough
+          </Link>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-[14.5px] font-medium">Uploaded materials</h2>
+          <h2 className={typeCardTitle}>Uploaded materials</h2>
           <span className="text-[11px] text-muted-foreground">
             {materials.length} {materials.length === 1 ? "file" : "files"}
           </span>
@@ -322,7 +351,7 @@ function SettingsPage() {
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-          <h2 className="text-[14.5px] font-medium">Privacy &amp; consent</h2>
+          <h2 className={typeCardTitle}>Privacy &amp; consent</h2>
         </div>
         {user?.accepted_terms_at ? (
           <dl className="mt-3 grid gap-3 text-[12px] sm:grid-cols-2">
@@ -397,7 +426,7 @@ function SettingsPage() {
       </section>
 
       <section className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5">
-        <h2 className="text-[14.5px] font-medium text-destructive">Danger zone</h2>
+        <h2 className={`${typeCardTitle} text-destructive`}>Danger zone</h2>
         <div className="mt-3 space-y-3">
           <div className="flex flex-col justify-between gap-3 rounded-xl border border-destructive/20 bg-card/70 p-4 sm:flex-row sm:items-center">
             <div className="min-w-0">

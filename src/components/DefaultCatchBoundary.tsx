@@ -2,6 +2,7 @@ import { Link, rootRouteId, useMatch, useRouter, type ErrorComponentProps } from
 import { useEffect, useState } from "react";
 import BrandMark from "@/components/app/BrandMark";
 import { isStaleBundleError, recoverStaleBundle } from "@/lib/bundleRecovery";
+import { typePageTitle } from "@/lib/ui";
 
 function messageOf(error: unknown): string {
   const raw = typeof error === "string" ? error : error instanceof Error ? error.message : "";
@@ -29,7 +30,7 @@ export function DefaultCatchBoundary({ error }: Partial<ErrorComponentProps>) {
           </span>
         </div>
 
-        <h1 className="mt-7 text-[26px] font-medium leading-[1.15] tracking-[-0.03em]">
+        <h1 className={`mt-6 ${typePageTitle}`}>
           {reloading ? "Loading the current version." : "That didn’t load."}
         </h1>
         <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted-foreground">

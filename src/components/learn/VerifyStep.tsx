@@ -56,7 +56,9 @@ export default function VerifyStep({
             Verification
           </p>
         </div>
-        <h2 className="mt-3 text-[19px] font-medium tracking-[-0.02em]">One question, no help</h2>
+        <h2 className="mt-2.5 text-[17px] font-medium leading-[1.25] tracking-[-0.02em] text-foreground sm:text-[19px]">
+          One question, no help
+        </h2>
         <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
           This is the same idea in a context you have not seen. Answer it alone — mastery is only awarded when
           this answer is right.

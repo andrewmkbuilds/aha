@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import BrandMark from "@/components/app/BrandMark";
+import { typePageTitle } from "@/lib/ui";
 
 interface AuthLayoutProps {
   title: string;
@@ -28,7 +29,7 @@ export function AuthLayout({ title, subtitle, footer, children }: AuthLayoutProp
             <span className="text-[15px] font-semibold tracking-[-0.02em]">AHA</span>
           </Link>
 
-          <h1 className="mt-7 text-[23px] font-medium leading-tight tracking-[-0.03em]">{title}</h1>
+          <h1 className={`mt-6 ${typePageTitle}`}>{title}</h1>
           {subtitle && (
             <p className="mt-2 max-w-[330px] text-[13px] leading-relaxed text-muted-foreground">{subtitle}</p>
           )}

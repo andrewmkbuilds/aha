@@ -53,7 +53,7 @@ export default function RisingTileHero() {
       ref={hostRef}
       aria-labelledby="aha-hero-title"
       className="relative isolate w-full overflow-hidden bg-[#09090F]"
-      style={{ height: "clamp(640px, 90svh, 920px)" }}
+      style={{ height: "clamp(520px, 74svh, 700px)" }}
     >
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" aria-hidden="true" />
 
@@ -66,7 +66,7 @@ export default function RisingTileHero() {
         className="pointer-events-none absolute inset-x-0 top-0 h-[32%] bg-gradient-to-b from-[#09090F] via-[#09090F]/70 to-transparent"
       />
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-between px-4 pb-16 pt-24 sm:px-10 sm:pb-20 lg:px-16">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-between px-4 pb-12 pt-20 sm:px-10 sm:pb-14 lg:px-16">
         <div className="flex items-start justify-between gap-6">
           <div>
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#A78BFA]">
@@ -87,10 +87,10 @@ export default function RisingTileHero() {
           <dl className="hidden gap-7 sm:flex">
             {SPECS.map((s) => (
               <div key={s.label} className="border-l border-white/15 pl-3">
-                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8B8798]">
+                <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8B8798]">
                   {s.label}
                 </dt>
-                <dd className="mt-1.5 text-[15px] font-medium text-[#F4F4F8]">{s.value}</dd>
+                <dd className="mt-1 text-[14px] font-medium text-[#F4F4F8]">{s.value}</dd>
               </div>
             ))}
           </dl>
@@ -99,8 +99,8 @@ export default function RisingTileHero() {
         <div className="flex flex-col items-center text-center">
           <h1
             id="aha-hero-title"
-            className="font-display font-normal leading-[0.92] tracking-[-0.045em] text-[#F4F4F8]"
-            style={{ fontSize: "clamp(2.25rem, 7.2vw, 6.2rem)" }}
+            className="font-display font-normal leading-[1.02] tracking-[-0.035em] text-[#F4F4F8]"
+            style={{ fontSize: "clamp(2rem, 4.4vw, 3.6rem)" }}
           >
             <span className="block">Understanding changes</span>
             <span className="block bg-gradient-to-r from-[#F4F4F8] via-[#C4B5FD] to-[#67E8F9] bg-clip-text text-transparent">
@@ -108,29 +108,29 @@ export default function RisingTileHero() {
             </span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-[#A9A5B8] sm:text-base">
+          <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-[#A9A5B8] sm:text-[15px]">
             Meet the AI learning system that finds your knowledge gaps, fixes misconceptions and helps you
             master what actually matters.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             <Link
               to={startHref}
-              className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-[15px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F75FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
+              className="group inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-[13.5px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#9F75FF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
             >
               Start learning
-              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
             <Link
               to="/demo"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-[#A78BFA]/45 bg-[#8B5CF6]/15 px-6 text-[15px] font-medium text-[#F4F4F8] transition-colors duration-200 hover:border-[#A78BFA] hover:bg-[#8B5CF6]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-[#A78BFA]/45 bg-[#8B5CF6]/15 px-5 text-[13.5px] font-medium text-[#F4F4F8] transition-colors duration-200 hover:border-[#A78BFA] hover:bg-[#8B5CF6]/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#C4B5FD]" />
               Try Judge Demo
             </Link>
             <a
               href="#how-it-works"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 px-6 text-[15px] font-medium text-[#E7E7F0] transition-colors duration-200 hover:border-white/30 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 px-5 text-[13.5px] font-medium text-[#E7E7F0] transition-colors duration-200 hover:border-white/30 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F4F4F8]"
             >
               <Play className="h-3.5 w-3.5" />
               How it works

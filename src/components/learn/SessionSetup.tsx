@@ -71,7 +71,7 @@ export default function SessionSetup({
         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
           {isDiagnosticMode ? "Diagnostic quiz" : "New learning session"}
         </p>
-        <h1 className="mt-2 text-[24px] font-medium tracking-[-0.03em] sm:text-[26px]">
+        <h1 className="mt-2 text-[22px] font-medium leading-[1.2] tracking-[-0.025em] text-foreground sm:text-[26px]">
           {isDiagnosticMode ? "Find the gaps before you revise." : "What don't you understand?"}
         </h1>
         <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-muted-foreground">

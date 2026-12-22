@@ -1,3 +1,5 @@
+import { typeLabel, typeLandingSection, typeSecondary } from "@/lib/ui";
+
 const STATUS = {
   mastered: { color: "#10B981", label: "Mastered" },
   almost: { color: "#22D3EE", label: "Almost mastered" },
@@ -43,36 +45,34 @@ export default function KnowledgeMapDemo() {
   return (
     <section
       id="knowledge-map"
-      className="relative border-t border-border bg-background px-4 py-20 sm:px-10 sm:py-24 lg:px-16"
+      className="relative border-t border-border bg-background px-4 py-14 sm:px-10 sm:py-16 lg:px-16"
     >
       <div className="mx-auto w-full max-w-6xl">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:items-center">
           <div>
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground">
-              Knowledge map
-            </p>
-            <h2 className="mt-3 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
+            <p className={typeLabel}>Knowledge map</p>
+            <h2 className={`mt-2 ${typeLandingSection}`}>
               See what you know, and what is holding it up.
             </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+            <p className={`mt-2.5 ${typeSecondary}`}>
               Subjects open into topics, topics into concepts, each with a status and the prerequisites
               underneath it. It is built from your own sessions, so it changes as you do.
             </p>
 
-            <ul className="mt-8 space-y-3">
+            <ul className="mt-5 space-y-2.5">
               {[
                 "Every node links to the attempts behind its status.",
                 "Weak concepts show the prerequisite that explains them.",
                 "Start a session straight from any node.",
               ].map((t) => (
-                <li key={t} className="flex gap-3 text-[13.5px] leading-relaxed text-muted-foreground">
+                <li key={t} className="flex gap-2.5 text-[13px] leading-relaxed text-muted-foreground">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                   {t}
                 </li>
               ))}
             </ul>
 
-            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2.5">
+            <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2">
               {Object.entries(STATUS).map(([k, v]) => (
                 <span key={k} className="inline-flex items-center gap-2 text-[11.5px] text-muted-foreground">
                   <span className="h-2 w-2 rounded-full" style={{ background: v.color }} />

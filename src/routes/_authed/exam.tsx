@@ -320,7 +320,7 @@ function ExamSimulatorPage() {
               Overall practice score
             </p>
             <div className="mt-2 flex items-baseline gap-3">
-              <span className="text-[40px] font-medium leading-none tracking-[-0.04em] text-primary tnum">
+              <span className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-primary tnum">
                 {Math.round(viewingReport.overall_score ?? 0)}%
               </span>
               <span className="text-[14px] text-muted-foreground tnum">

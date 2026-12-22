@@ -1,7 +1,7 @@
 import { ArrowRight, BookOpen, Eye, Lightbulb } from "lucide-react";
 import { useState } from "react";
 import TutorChat from "@/components/learn/TutorChat";
-import { btnGhost, btnPrimary } from "@/lib/ui";
+import { btnGhost, btnPrimary, typeSectionTitle } from "@/lib/ui";
 import type { Lesson, TutorMessage } from "@/types/database";
 
 export default function RebuildStep({
@@ -26,7 +26,7 @@ export default function RebuildStep({
           <BookOpen className="h-3.5 w-3.5 text-primary" />
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Rebuild</p>
         </div>
-        <h2 className="mt-3 text-[19px] font-medium tracking-[-0.02em]">{lesson?.title}</h2>
+        <h2 className={`mt-2.5 ${typeSectionTitle}`}>{lesson?.title}</h2>
         {lesson?.why && (
           <p className="mt-2.5 max-w-2xl text-[13.5px] leading-relaxed text-muted-foreground">{lesson.why}</p>
         )}

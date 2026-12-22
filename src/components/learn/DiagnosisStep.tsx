@@ -1,5 +1,5 @@
 import { AlertTriangle, ArrowRight, Check, CircleDot } from "lucide-react";
-import { btnPrimary } from "@/lib/ui";
+import { btnPrimary, typeSectionTitle } from "@/lib/ui";
 import type { Diagnosis } from "@/types/database";
 
 export default function DiagnosisStep({
@@ -19,7 +19,7 @@ export default function DiagnosisStep({
     <div className="space-y-4">
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Diagnosis</p>
-        <h2 className="mt-3 text-[19px] font-medium tracking-[-0.02em]">
+        <h2 className={`mt-2.5 ${typeSectionTitle}`}>
           {misconceptions.length ? "Here is exactly where it broke" : "You are closer than you think"}
         </h2>
         {diagnosis?.summary && (

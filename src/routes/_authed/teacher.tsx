@@ -322,7 +322,9 @@ function TeacherHubPage() {
                       <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-primary">
                         {activeRoom.subject} · {activeRoom.grade_level} · Anonymized Cohort View
                       </p>
-                      <h2 className="mt-1 text-[18px] font-medium">{activeRoom.name}</h2>
+                      <h2 className="mt-1 text-[17px] font-medium leading-[1.25] tracking-[-0.02em] sm:text-[19px]">
+                        {activeRoom.name}
+                      </h2>
                     </div>
                     <button
                       type="button"

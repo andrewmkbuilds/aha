@@ -57,7 +57,9 @@ export default function SessionSummary({
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               Session complete
             </p>
-            <h2 className="mt-3 text-[22px] font-medium tracking-[-0.025em]">{session.concept}</h2>
+            <h2 className="mt-2.5 text-[17px] font-medium leading-[1.25] tracking-[-0.02em] text-foreground sm:text-[19px]">
+              {session.concept}
+            </h2>
             <p className="mt-1 text-[12.5px] text-muted-foreground">
               {session.subject}
               {session.topic ? ` · ${session.topic}` : ""}

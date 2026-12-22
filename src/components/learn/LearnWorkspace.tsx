@@ -113,7 +113,9 @@ export default function LearnWorkspace({
           >
             <ArrowLeft className="h-3 w-3" /> New session
           </Link>
-          <h1 className="mt-2 text-[22px] font-medium tracking-[-0.025em]">{session.concept}</h1>
+          <h1 className="mt-1.5 text-[22px] font-medium leading-[1.2] tracking-[-0.025em] text-foreground sm:text-[26px]">
+            {session.concept}
+          </h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-muted-foreground">
             <span>{session.subject}</span>
             {session.topic && <span>· {session.topic}</span>}

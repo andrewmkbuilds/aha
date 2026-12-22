@@ -245,7 +245,9 @@ function VisualLabPage() {
           <div className="grid gap-4 lg:grid-cols-[1.65fr_1fr]">
             <section className="rounded-2xl border border-border bg-card p-4 sm:p-5 space-y-3">
               <div>
-                <h2 className="text-[18px] font-medium tracking-[-0.02em]">{activeSpec.title}</h2>
+                <h2 className="text-[17px] font-medium leading-[1.25] tracking-[-0.02em] sm:text-[19px]">
+                  {activeSpec.title}
+                </h2>
                 <p className="mt-0.5 text-[12.5px] text-muted-foreground">{activeSpec.oneLineHook}</p>
               </div>
               <VisualLessonRenderer key={activeSpec.id} spec={activeSpec} showMiniCheck />

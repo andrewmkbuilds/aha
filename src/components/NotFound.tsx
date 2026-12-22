@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import BrandMark from "@/components/app/BrandMark";
+import { typePageTitle } from "@/lib/ui";
 
 export function NotFound({ children }: { children?: ReactNode }) {
   return (
@@ -13,9 +14,7 @@ export function NotFound({ children }: { children?: ReactNode }) {
           </span>
         </div>
 
-        <h1 className="mt-7 text-[26px] font-medium leading-[1.15] tracking-[-0.03em]">
-          This page isn&rsquo;t on the map.
-        </h1>
+        <h1 className={`mt-6 ${typePageTitle}`}>This page isn&rsquo;t on the map.</h1>
         <p className="mt-2.5 text-[13.5px] leading-relaxed text-muted-foreground">
           {children ?? "The link may be out of date, or the page may have moved. Your progress is untouched."}
         </p>

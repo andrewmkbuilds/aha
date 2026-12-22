@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, Check, Lightbulb, MessageSquare, RefreshCw } from "lucide-react";
 import MasteryRing from "@/components/learn/MasteryRing";
-import { btnGhost, btnPrimary } from "@/lib/ui";
+import { btnGhost, btnPrimary, typeSectionTitle } from "@/lib/ui";
 import type { ExplanationAttempt } from "@/types/database";
 
 const SCORES = [
@@ -29,7 +29,7 @@ export default function ExplainResult({
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               Attempt {attempt.attempt_number} · {(attempt.mode || "written").replace(/_/g, " ")} · evaluated
             </p>
-            <h2 className="mt-2 text-[20px] font-medium tracking-[-0.02em]">{attempt.concept}</h2>
+            <h2 className={`mt-1.5 ${typeSectionTitle}`}>{attempt.concept}</h2>
             <p className="mt-1 text-[11.5px] text-muted-foreground">{attempt.subject}</p>
             {attempt.feedback && (
               <p className="mt-3 max-w-xl text-[13px] leading-relaxed text-muted-foreground">

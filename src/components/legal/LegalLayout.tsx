@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import SiteFooter from "@/components/landing/SiteFooter";
 import SiteNav from "@/components/landing/SiteNav";
 import { LEGAL_META, POLICY_VERSIONS, type LegalSectionItem } from "@/lib/legal";
-import { btnGhost, chip, surfaceCard } from "@/lib/ui";
+import { btnGhost, chip, surfaceCard, typeLabel, typeLandingSection, typeSecondary, typeSectionTitle } from "@/lib/ui";
 import { cn } from "@/lib/utils";
 
 interface LegalLayoutProps {
@@ -111,7 +111,7 @@ export default function LegalLayout({
           className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]"
         />
 
-        <div className="relative border-b border-border px-4 pb-10 pt-24 sm:px-10 sm:pb-12 sm:pt-28 lg:px-16">
+        <div className="relative border-b border-border px-4 pb-8 pt-20 sm:px-10 sm:pb-10 sm:pt-24 lg:px-16">
           <div className="mx-auto w-full max-w-6xl">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Link
@@ -151,14 +151,10 @@ export default function LegalLayout({
               </nav>
             </div>
 
-            <div className="mt-8 max-w-3xl">
-              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
-              <h1 className="mt-3 text-[30px] font-medium leading-[1.08] tracking-[-0.035em] text-foreground sm:text-[42px]">
-                {title}
-              </h1>
-              <p className="mt-4 text-[14.5px] leading-relaxed text-muted-foreground sm:text-[15.5px]">
-                {subtitle}
-              </p>
+            <div className="mt-6 max-w-3xl">
+              <p className={`${typeLabel} text-primary`}>{eyebrow}</p>
+              <h1 className={`mt-2 ${typeLandingSection}`}>{title}</h1>
+              <p className={`mt-3 ${typeSecondary} sm:text-[14px]`}>{subtitle}</p>
 
               <div className="mt-6 flex flex-wrap items-center gap-2">
                 <span className={chip}>
@@ -410,7 +406,7 @@ export function LegalSection({
         >
           {number}
         </span>
-        <h2 className="min-w-0 flex-1 text-[19px] font-medium leading-snug tracking-[-0.025em] text-foreground sm:text-[22px]">
+        <h2 className={`min-w-0 flex-1 ${typeSectionTitle}`}>
           <a
             href={`#${id}`}
             className="inline-flex items-baseline gap-2 transition-colors hover:text-primary focus-visible:outline-none focus-visible:text-primary"
@@ -423,7 +419,7 @@ export function LegalSection({
           </a>
         </h2>
       </div>
-      <div className="mt-4 space-y-4 text-[14.5px] leading-[1.78] text-muted-foreground">{children}</div>
+      <div className="mt-3.5 space-y-3.5 text-[13.5px] leading-[1.7] text-muted-foreground">{children}</div>
     </section>
   );
 }

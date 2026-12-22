@@ -1,7 +1,7 @@
 import { ArrowRight, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { SUBJECTS } from "@/lib/aha";
-import { btnPrimary } from "@/lib/ui";
+import { btnPrimary, typeSectionTitle } from "@/lib/ui";
 import type { Concept } from "@/types/database";
 
 export default function ExplainSetup({
@@ -29,7 +29,7 @@ export default function ExplainSetup({
           Explain it back
         </p>
       </div>
-      <h2 className="mt-3 text-[19px] font-medium tracking-[-0.02em]">What do you want to explain?</h2>
+      <h2 className={`mt-2.5 ${typeSectionTitle}`}>What do you want to explain?</h2>
       <p className="mt-2 max-w-lg text-[12.5px] leading-relaxed text-muted-foreground">
         You will write the explanation in your own words, then AHA scores what you actually wrote and names
         what is missing.

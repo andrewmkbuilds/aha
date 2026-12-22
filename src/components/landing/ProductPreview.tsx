@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { PHASES } from "@/components/landing/phase-content";
 import PhasePanel from "@/components/landing/PhasePanel";
+import { typeLabel, typeLandingSection } from "@/lib/ui";
 
 export default function ProductPreview() {
   const [active, setActive] = useState(0);
@@ -18,25 +19,23 @@ export default function ProductPreview() {
   return (
     <section
       id="preview"
-      className="relative border-t border-border bg-background px-4 py-20 sm:px-10 sm:py-24 lg:px-16"
+      className="relative border-t border-border bg-background px-4 py-14 sm:px-10 sm:py-16 lg:px-16"
     >
       <div className="mx-auto w-full max-w-6xl">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground">
-              The learning loop
-            </p>
-            <h2 className="mt-3 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
+            <p className={typeLabel}>The learning loop</p>
+            <h2 className={`mt-2 ${typeLandingSection}`}>
               Watch a misconception get found, then fixed.
             </h2>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             Interactive preview · simulated example
           </span>
         </div>
 
-        <div className="mt-10 overflow-hidden rounded-[24px] border border-border bg-card shadow-[0_32px_90px_-56px_rgba(139,92,246,0.45)]">
+        <div className="mt-7 overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_24px_70px_-48px_rgba(139,92,246,0.4)]">
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <span className="h-2.5 w-2.5 rounded-full bg-border" />
             <span className="h-2.5 w-2.5 rounded-full bg-border" />

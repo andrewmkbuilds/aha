@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { typeLabel, typeLandingSection, typeSecondary } from "@/lib/ui";
 
 const ITEMS = [
   {
@@ -46,12 +47,12 @@ const ITEMS = [
 
 export default function Faq() {
   return (
-    <section id="faq" className="border-t border-border bg-background px-4 py-20 sm:px-10 sm:py-24 lg:px-16">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+    <section id="faq" className="border-t border-border bg-background px-4 py-14 sm:px-10 sm:py-16 lg:px-16">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground">FAQ</p>
-          <h2 className="mt-3 text-3xl font-medium tracking-[-0.03em] sm:text-4xl">Questions, answered.</h2>
-          <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-muted-foreground">
+          <p className={typeLabel}>FAQ</p>
+          <h2 className={`mt-2 ${typeLandingSection}`}>Questions, answered.</h2>
+          <p className={`mt-2.5 max-w-sm ${typeSecondary}`}>
             Still unsure about something? Start a session and see the diagnosis for yourself.
           </p>
         </div>
@@ -59,10 +60,10 @@ export default function Faq() {
         <Accordion type="single" collapsible className="w-full">
           {ITEMS.map((item, i) => (
             <AccordionItem key={item.q} value={`item-${i}`}>
-              <AccordionTrigger className="text-left text-[14.5px] font-medium hover:no-underline">
+              <AccordionTrigger className="text-left text-[14px] font-medium hover:no-underline">
                 {item.q}
               </AccordionTrigger>
-              <AccordionContent className="text-[13.5px] leading-relaxed text-muted-foreground">
+              <AccordionContent className="text-[13px] leading-relaxed text-muted-foreground">
                 {item.a}
               </AccordionContent>
             </AccordionItem>

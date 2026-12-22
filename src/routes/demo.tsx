@@ -22,7 +22,7 @@ import {
 import { useEffect } from "react";
 import BrandMark from "@/components/app/BrandMark";
 import { useAuth } from "@/lib/AuthContext";
-import { btnGhost, btnPrimary } from "@/lib/ui";
+import { btnGhost, btnPrimary, typeLabel, typePageTitle, typeSecondary } from "@/lib/ui";
 
 export const Route = createFileRoute("/demo")({
   component: JudgeDemoPage,
@@ -138,35 +138,35 @@ function JudgeDemoPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <section className="rounded-3xl border border-primary/30 bg-card p-6 sm:p-8">
+      <main className="mx-auto max-w-6xl space-y-5 px-4 py-7 sm:px-6 sm:py-9">
+        <section className="rounded-3xl border border-primary/30 bg-card p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white">
               <Sparkles className="h-3 w-3" /> ForgeHacks December 2026 · Judge Demo Sandbox
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10.5px] text-emerald-600 dark:text-emerald-400">
               <ShieldCheck className="h-3 w-3" /> Zero real user data accessed
             </span>
           </div>
 
-          <h1 className="mt-4 text-[28px] font-medium leading-tight tracking-[-0.03em] sm:text-[36px]">
+          <h1 className={`mt-3.5 ${typePageTitle}`}>
             Explore AHA 2.0 instantly — no signup or API keys required.
           </h1>
-          <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
+          <p className={`mt-2.5 max-w-2xl ${typeSecondary}`}>
             Step into the realistic workspace of <strong className="text-foreground">Maya Lin (Grade 11)</strong>{" "}
             across Mathematics, Physics, Biology, and Chemistry — pre-populated with 12 concepts, active &amp;
             resolved misconceptions, an AP Physics Exam Intelligence Report, multimodal diagram &amp; handwritten
             note audits, a Cognitive Twin, and an anonymized Teacher Classroom.
           </p>
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" onClick={() => enterDemo("/visual-lab")} className={`${btnPrimary} h-11 px-6`}>
-              Open AHA Visual Lab (8 Interactive Demos) <ArrowRight className="h-4 w-4" />
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => enterDemo("/visual-lab")} className={`${btnPrimary} h-10 px-5`}>
+              Open AHA Visual Lab (8 Interactive Demos) <ArrowRight className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={() => enterDemo("/dashboard")} className={`${btnGhost} h-11 px-5`}>
+            <button type="button" onClick={() => enterDemo("/dashboard")} className={`${btnGhost} h-10 px-4`}>
               Launch Student Dashboard
             </button>
-            <button type="button" onClick={() => enterDemo("/knowledge-map")} className={`${btnGhost} h-11 px-5`}>
+            <button type="button" onClick={() => enterDemo("/knowledge-map")} className={`${btnGhost} h-10 px-4`}>
               Jump to Neural Map
             </button>
           </div>
@@ -184,9 +184,7 @@ function JudgeDemoPage() {
         </section>
 
         <section>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-            Direct jump into any AHA 2.0 capability
-          </p>
+          <p className={typeLabel}>Direct jump into any AHA 2.0 capability</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {HIGHLIGHTS.map((item) => (
               <button
