@@ -740,7 +740,7 @@ export default function OnboardingFlow({ isReplay = false }: { isReplay?: boolea
 
                 {/* STEP 4: SHOW USERS THE ACTUAL PLATFORM */}
                 {step === 3 && (
-                  <section className={`mx-auto max-w-3xl ${surfaceCard} p-5 sm:p-7`}>
+                  <section className={`mx-auto max-w-[840px] ${surfaceCard} p-5 sm:p-7`}>
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
                         <p className={typeLabel}>Step 4 of 6 · Inside AHA!</p>
@@ -777,7 +777,7 @@ export default function OnboardingFlow({ isReplay = false }: { isReplay?: boolea
                     <div
                       role="tablist"
                       aria-label="AHA platform tour"
-                      className="mt-4 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+                      className="mt-4 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0"
                     >
                       {PLATFORM_WALKTHROUGH.map((item, idx) => {
                         const Icon = item.icon;
